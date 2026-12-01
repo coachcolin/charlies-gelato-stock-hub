@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useVoiceStockTake } from "@/components/VoiceStockTake";
 import { desiredFor, fetchFlavours, fetchFreezerStock, fetchFreezers, fetchSeason, overallStockTake, singleFreezerStockTake, type Unit } from "@/lib/gelato";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { combinedCounts, defaultKeeps, parseStockTakeDraft, sortTotals, TOTAL_SORT_LABELS, type TotalSort, stockTakeKey, stockTakePayload, type StockTakeDraft } from "@/lib/stock-take";
+import { combinedCounts, defaultKeeps, parseStockTakeDraft, sortTotals, TOTAL_SORT_LABELS, type TotalSort, stockTakeKey, stockTakePayload, type StockTakeDraft, totalVariances, sortVariances, VARIANCE_SORT_LABELS, type VarianceSort } from "@/lib/stock-take";
 
 export const Route = createFileRoute("/edit-stock")({
   head: () => ({ meta: [
@@ -35,7 +35,8 @@ function EditStock() {
   const season = useQuery({ queryKey: ["season"], queryFn: fetchSeason });
   const [checking, setChecking] = useState(false);
   const [keep, setKeep] = useState<Record<string, boolean>>({});
-  const [variances, setVariances] = useState<Variance[] | null>(null);
+  const [variances, setVariancesRaw] = useState<Variance[] | null>(null);
+  const [vSort, setVSort] = useState<VarianceSort>("change");
   useEffect(() => {
     try { const saved = parseStockTakeDraft(localStorage.getItem(STORAGE_KEY)); if (saved) setDraft(saved); }
     catch { toast.error("Saved counts could not be restored on this device."); }
@@ -47,6 +48,8 @@ function EditStock() {
     catch { toast.error("Counts could not be saved on this device. Keep this page open."); }
   };
   const flavours = useQuery({ queryKey: ["flavours"], queryFn: fetchFlavours });
+  // Totals before saving (flavours query not yet refreshed) so the report is always overall, never per freezer.
+  const setVariances = (items: Variance[] | null) => { setVSort("change"); setVariancesRaw(items && totalVariances(items, flavours.data ?? [])); };
   const freezers = useQuery({ queryKey: ["freezers"], queryFn: fetchFreezers });
   const stock = useQuery({ queryKey: ["freezer-stock"], queryFn: fetchFreezerStock });
   const allFlavours = flavours.data ?? [];
@@ -81,7 +84,7 @@ function EditStock() {
       return overallStockTake(stockTakePayload(rows, ids, draft.counts, stock.data ?? [], effectiveKeep), rows.map((r) => ({ flavour_id: r.flavour_id, tray: r.before.tray, tub: r.before.tub })));
     },
     onSuccess: (result) => {
-      setVariances(result.variances.sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)));
+      setVariances(result.variances);
       updateDraft(emptyDraft()); setChecking(false); setStarted(false); setFreezerId(null); setKeep({});
       qc.invalidateQueries(); toast.success("Overall stock take saved");
     }, onError: (e: Error) => toast.error(e.message),
@@ -96,7 +99,7 @@ function EditStock() {
     onSuccess: (result) => {
       const counts = { ...draft.counts }; if (freezerId) delete counts[freezerId];
       updateDraft({ counts, completed: draft.completed.filter((id) => id !== freezerId) });
-      setVariances(result.variances.sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)));
+      setVariances(result.variances);
       setStarted(false); setFreezerId(null); qc.invalidateQueries(); toast.success("Freezer stock take saved");
     }, onError: (e: Error) => toast.error(e.message),
   });
@@ -115,22 +118,22 @@ function EditStock() {
       return all;
     },
     onSuccess: (all) => {
-      const merged = new Map<string, Variance>();
-      for (const v of all) { const k = `${v.name}-${v.unit}`; const p = merged.get(k); merged.set(k, p ? { ...p, after: v.after, diff: p.diff + v.diff } : v); }
       updateDraft(emptyDraft());
-      setVariances([...merged.values()].filter((v) => v.diff !== 0).sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)));
+      setVariances(all);
       setStarted(false); setFreezerId(null); qc.invalidateQueries(); toast.success("Stock take saved");
     }, onError: (e: Error) => { qc.invalidateQueries(); toast.error(e.message); },
   });
-  const varianceRows = (items: Variance[]) => items.map((v) => <div key={`${v.name}-${v.unit}`} className="surface flex items-center gap-2 px-3 py-3">
-    <span className="min-w-0 flex-1 break-words font-display">{v.name}</span>
-    <span className="shrink-0 text-xs text-muted-foreground">{v.unit === "tray" ? "Trays" : "Tubs"}</span>
-    <span className="shrink-0 text-sm">{v.before} → {v.after}</span>
-    <span className={`shrink-0 rounded-full px-2 py-1 font-display ${v.diff < 0 ? "bg-primary text-primary-foreground" : "bg-sky text-sky-foreground"}`}>{v.diff > 0 ? "+" : ""}{v.diff}</span>
+  const varianceRows = (items: Variance[]) => items.map((v) => <div key={`${v.name}-${v.unit}`} className="surface grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-3 px-3 py-3">
+    <div className="min-w-0"><p className="break-words font-display">{v.name}</p><p className="text-xs text-muted-foreground">{v.unit === "tray" ? "Trays" : "Tubs"}</p></div>
+    <div className="text-center"><p className="text-[10px] uppercase text-muted-foreground">Was</p><p>{v.before}</p></div>
+    <div className="text-center"><p className="text-[10px] uppercase text-muted-foreground">Now</p><p className="font-display text-lg">{v.after}</p></div>
+    <span className={`min-w-12 rounded-full px-2 py-1 text-center font-display ${v.diff < 0 ? "bg-primary text-primary-foreground" : "bg-sky text-sky-foreground"}`}>{v.diff > 0 ? "+" : ""}{v.diff}</span>
   </div>);
-  if (variances) return <AppShell title="Variance Report">
-    <div className="mb-4 flex gap-4 font-display"><span>Trays: {variances.filter((v) => v.unit === "tray").reduce((s, v) => s + v.diff, 0)}</span><span>Tubs: {variances.filter((v) => v.unit === "tub").reduce((s, v) => s + v.diff, 0)}</span></div>
-    <div className="space-y-2">{varianceRows(variances)}{!variances.length && <p className="py-8 text-center text-muted-foreground">No variances. Overall stock matches the count.</p>}</div>
+  if (variances) return <AppShell title="Stock Take Variance Report">
+    <p className="mb-3 text-sm text-muted-foreground">Total stock across all freezers — what it was before this stock take, what it is now, and the change.</p>
+    <div className="mb-4 flex flex-wrap gap-4 font-display"><span>{variances.length} changed</span><span>Trays: {variances.filter((v) => v.unit === "tray").reduce((s, v) => s + v.diff, 0)}</span><span>Tubs: {variances.filter((v) => v.unit === "tub").reduce((s, v) => s + v.diff, 0)}</span></div>
+    {variances.length > 0 && <div className="mb-3 flex gap-2">{(Object.keys(VARIANCE_SORT_LABELS) as VarianceSort[]).map((k) => <Button key={k} size="sm" variant={vSort === k ? "default" : "outline"} onClick={() => setVSort(k)}>{VARIANCE_SORT_LABELS[k]}</Button>)}</div>}
+    <div className="space-y-2">{varianceRows(sortVariances(variances, vSort))}{!variances.length && <p className="py-8 text-center text-muted-foreground">No variances. Overall stock matches the count.</p>}</div>
     <Button className="mt-6 h-14 w-full" onClick={() => setVariances(null)}>Done</Button>
   </AppShell>;
   if (!restored || flavours.isPending || freezers.isPending || stock.isPending) return <AppShell title="Stock Take"><p>Loading stock…</p></AppShell>;

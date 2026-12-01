@@ -56,3 +56,15 @@ describe("sortTotals", () => {
   it("fewest trays first", () => assert.deepEqual(sortTotals(list, "trayLow", () => 0).map((x) => x.name), ["B", "C", "A"]));
   it("popular first", () => assert.equal(sortTotals(list, "popular", () => 0)[0]?.name, "B"));
 });
+
+import { totalVariances, sortVariances } from "./stock-take";
+describe("variance report", () => {
+  it("reports totals, not single-freezer levels", () => {
+    const r = totalVariances([{ name: "Mint", unit: "tub", before: 1, after: 3, diff: 2 }, { name: "Mint", unit: "tub", before: 0, after: 1, diff: 1 }], [{ name: "Mint", stock_qty: 5, tub_qty: 10 }]);
+    assert.deepEqual(r, [{ name: "Mint", unit: "tub", before: 10, after: 13, diff: 3 }]);
+  });
+  const v = [{ name: "B", unit: "tray" as const, before: 9, after: 8, diff: -1 }, { name: "A", unit: "tray" as const, before: 1, after: 5, diff: 4 }, { name: "C", unit: "tray" as const, before: 20, after: 12, diff: -8 }];
+  it("sorts by biggest change", () => assert.deepEqual(sortVariances(v, "change").map((x) => x.name), ["C", "A", "B"]));
+  it("sorts by most in stock", () => assert.deepEqual(sortVariances(v, "stock").map((x) => x.name), ["C", "B", "A"]));
+  it("sorts alphabetically", () => assert.deepEqual(sortVariances(v, "alpha").map((x) => x.name), ["A", "B", "C"]));
+});
