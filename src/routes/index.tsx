@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  ArrowLeftRight,
   BarChart3,
   ClipboardList,
   CupSoda,
@@ -57,13 +56,6 @@ const TILES = [
     label: "Tub Freezer Order",
     hint: "Tubs only",
     icon: CupSoda,
-    tone: "cream" as const,
-  },
-  {
-    to: "/move",
-    label: "Move Stock",
-    hint: "Between freezers",
-    icon: ArrowLeftRight,
     tone: "cream" as const,
   },
   {
