@@ -20,6 +20,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -50,6 +51,7 @@ export type Database = {
           tub_qty: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           category?: string
@@ -95,6 +97,7 @@ export type Database = {
           tub_qty: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           counted_at?: string | null
           flavour_id: string
@@ -138,6 +141,7 @@ export type Database = {
           position: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           capacity_trays?: number
           created_at?: string
@@ -175,6 +179,7 @@ export type Database = {
           suggested_qty: number
           suggested_tubs: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day_index?: number
@@ -235,6 +240,7 @@ export type Database = {
           sorbetto_day: number
           status: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -269,6 +275,7 @@ export type Database = {
           qty: number
           unit: string
         }
+        ComputedFields: never
         Insert: {
           collected_at?: string | null
           flavour_id: string
@@ -316,6 +323,7 @@ export type Database = {
           request_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -347,6 +355,7 @@ export type Database = {
           session_id: string | null
           unit: string
         }
+        ComputedFields: never
         Insert: {
           account?: string | null
           created_at?: string
@@ -409,6 +418,7 @@ export type Database = {
           qty: number
           unit: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           flavour_id?: string | null
@@ -456,6 +466,7 @@ export type Database = {
           updated_at: string
           wholesaler: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
