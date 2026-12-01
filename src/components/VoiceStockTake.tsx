@@ -56,9 +56,12 @@ export function useVoiceStockTake(
     applyLabel?: string;
     appliedMessage?: (n: number) => string;
     persistKey?: string;
+    /** Lock every count to one unit (e.g. tubs-only screens). */
+    unit?: Unit;
   },
 ) {
   const persistKey = options?.persistKey ?? "default";
+  const onlyUnit = options?.unit;
   const recordLabel = options?.recordLabel ?? "Record stock take";
   const hint =
     options?.hint ??
@@ -138,7 +141,7 @@ export function useVoiceStockTake(
             name: f?.name ?? it.name,
             qty: Math.max(0, Math.round(it.qty || 0)),
             flavourId: f?.id ?? null,
-            unit: it.unit === "tub" ? "tub" : "tray",
+            unit: onlyUnit ?? (it.unit === "tub" ? "tub" : "tray"),
           };
         }),
       );
@@ -357,22 +360,30 @@ export function useVoiceStockTake(
                   <span className="text-xs text-primary">No matching flavour — will be skipped</span>
                 ) : null}
               </span>
-              <button
-                type="button"
-                onClick={() =>
-                  setRows((rs) =>
-                    (rs ?? []).map((x) =>
-                      x.id === r.id ? { ...x, unit: x.unit === "tub" ? "tray" : "tub" } : x,
-                    ),
-                  )
-                }
-                className={`h-11 shrink-0 rounded-xl px-3 font-display text-sm ${
+              {onlyUnit ? (
+                <span className={`flex h-11 shrink-0 items-center rounded-xl px-3 font-display text-sm ${
                   r.unit === "tub" ? "bg-sky text-sky-foreground" : "bg-cream text-cream-foreground"
-                }`}
-                aria-label={`Switch ${r.name} between trays and tubs`}
-              >
-                {r.unit === "tub" ? "Tubs" : "Trays"}
-              </button>
+                }`}>
+                  {r.unit === "tub" ? "Tubs" : "Trays"}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setRows((rs) =>
+                      (rs ?? []).map((x) =>
+                        x.id === r.id ? { ...x, unit: x.unit === "tub" ? "tray" : "tub" } : x,
+                      ),
+                    )
+                  }
+                  className={`h-11 shrink-0 rounded-xl px-3 font-display text-sm ${
+                    r.unit === "tub" ? "bg-sky text-sky-foreground" : "bg-cream text-cream-foreground"
+                  }`}
+                  aria-label={`Switch ${r.name} between trays and tubs`}
+                >
+                  {r.unit === "tub" ? "Tubs" : "Trays"}
+                </button>
+              )}
               <Input
                 type="number"
                 inputMode="numeric"

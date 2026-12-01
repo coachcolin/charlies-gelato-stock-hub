@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   BarChart3,
   ClipboardList,
+  CupSoda,
   Database,
   FileSpreadsheet,
   IceCreamCone,
@@ -56,6 +57,13 @@ const TILES = [
     label: "Soft Freezer Order",
     hint: "Top up the display freezers",
     icon: IceCreamCone,
+    tone: "cream" as const,
+  },
+  {
+    to: "/tub-freezer",
+    label: "Tub Freezer Order",
+    hint: "Tubs only",
+    icon: CupSoda,
     tone: "cream" as const,
   },
   {

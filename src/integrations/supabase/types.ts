@@ -320,6 +320,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           id: string
+          kind: string
           request_id: string
           status: string
         }
@@ -328,6 +329,7 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           id?: string
+          kind?: string
           request_id: string
           status?: string
         }
@@ -335,6 +337,7 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           id?: string
+          kind?: string
           request_id?: string
           status?: string
         }
@@ -590,7 +593,7 @@ export type Database = {
         Returns: string
       }
       start_soft_freezer_order: {
-        Args: { _items: Json; _request_id: string }
+        Args: { _items: Json; _kind?: string; _request_id: string }
         Returns: string
       }
       uncollect_soft_freezer_item: {

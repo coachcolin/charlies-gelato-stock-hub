@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { formatTraysTubs, unitLabel, type Flavour, type Unit } from "@/lib/gelato";
-import { collectItem, finishCollection, setCollectionItem, uncollectItem, type CollectionOrder } from "@/lib/soft-freezer";
+import { collectItem, finishCollection, setCollectionItem, uncollectItem, unitsForKind, type CollectionOrder } from "@/lib/soft-freezer";
 import { collectionProgress } from "@/lib/soft-freezer-progress";
 
 export function SoftFreezerCollection({ order, flavours, onDone }: { order: CollectionOrder; flavours: Flavour[]; onDone: () => void }) {
@@ -55,9 +55,12 @@ export function SoftFreezerCollection({ order, flavours, onDone }: { order: Coll
     ? flavours.filter((f) => f.active && f.name.toLowerCase().includes(query)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 8)
     : [];
   const has = (id: string, unit: Unit) => order.items.some((i) => i.flavour_id === id && i.unit === unit);
+  const tubsOnly = order.kind === "tub";
+  const addUnits = unitsForKind(order.kind);
+  const orderName = tubsOnly ? "Tub Freezer Order" : "Soft Freezer Order";
 
   return (
-    <AppShell title="Collect Soft Freezer Order" subtitle={progress.complete ? "Everything collected" : `${progress.collected} of ${progress.total} collected`}>
+    <AppShell title={`Collect ${orderName}`} subtitle={progress.complete ? "Everything collected" : `${progress.collected} of ${progress.total} collected`}>
       <div className="space-y-4 pb-24">
         <div className="flex items-center justify-between gap-3 font-display">
           <h2 className="text-lg">{progress.complete ? "Order collected" : "Tick each one as you bring it in"}</h2>
@@ -117,7 +120,7 @@ export function SoftFreezerCollection({ order, flavours, onDone }: { order: Coll
                 {matches.map((f) => (
                   <div key={f.id} className="flex items-center gap-2 px-3 py-2">
                     <span className="min-w-0 flex-1 truncate font-display text-sm">{f.name}</span>
-                    {(["tray", "tub"] as const).map((unit) => (
+                    {addUnits.map((unit) => (
                       <Button key={unit} size="sm" variant={unit === "tub" ? "secondary" : "default"} disabled={busy || has(f.id, unit)}
                         onClick={() => { setQty(f.id, unit, 1); setQ(""); }}>
                         <Plus className="mr-1 size-4" />{unit === "tub" ? "Tub" : "Tray"}

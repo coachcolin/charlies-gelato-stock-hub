@@ -1,6 +1,9 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Unit } from "./gelato";
 
+/** Which order a collection belongs to: the tray+tub "Soft Freezer order" or the tubs-only one. */
+export type FreezerKind = "soft" | "tub";
+
 export type CollectionItem = {
   id: string;
   order_id: string;
@@ -14,26 +17,36 @@ export type CollectionItem = {
 
 export type CollectionOrder = {
   id: string;
+  kind: FreezerKind;
   status: "active" | "completed";
   created_at: string;
   items: CollectionItem[];
 };
 
-export async function fetchCollectionOrders(): Promise<CollectionOrder[]> {
+/** Which units an order type may contain: the tub freezer order is tubs only. */
+export function unitsForKind(kind: FreezerKind): Unit[] {
+  return kind === "tub" ? ["tub"] : ["tray", "tub"];
+}
+
+export async function fetchCollectionOrders(kind: FreezerKind): Promise<CollectionOrder[]> {
   const { data, error } = await supabase.from("soft_freezer_orders")
     .select("*, soft_freezer_order_items(*)")
+    .eq("kind", kind)
     .order("created_at", { ascending: false }).limit(20);
   if (error) throw new Error(error.message);
   return (data ?? []).map(({ soft_freezer_order_items, ...order }) => ({
     ...order,
+    kind: order.kind === "tub" ? "tub" as const : "soft" as const,
     status: order.status === "completed" ? "completed" : "active",
     items: soft_freezer_order_items.map((item) => ({ ...item, unit: item.unit === "tub" ? "tub" as const : "tray" as const }))
       .sort((a, b) => a.position - b.position),
   }));
 }
 
-export async function startCollection(requestId: string, items: { flavour_id: string; qty: number; unit: Unit }[]) {
-  const { data, error } = await supabase.rpc("start_soft_freezer_order", { _request_id: requestId, _items: items });
+export async function startCollection(requestId: string, items: { flavour_id: string; qty: number; unit: Unit }[], kind: FreezerKind) {
+  const { data, error } = await supabase.rpc("start_soft_freezer_order", {
+    _request_id: requestId, _items: items, _kind: kind,
+  });
   if (error) throw new Error(error.message);
   return data;
 }
