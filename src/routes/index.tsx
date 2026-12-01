@@ -39,10 +39,10 @@ export const Route = createFileRoute("/")({
 
 const TILES = [
   {
-    to: "/edit-stock",
-    label: "Total Stock & Stock Take",
-    hint: "Stock take & variances",
-    icon: PencilRuler,
+    to: "/soft-freezer",
+    label: "Soft Freezer Order",
+    hint: "Top up the display freezers",
+    icon: IceCreamCone,
     tone: "primary" as "primary" | "sky" | "cream",
   },
   {
@@ -53,10 +53,10 @@ const TILES = [
     tone: "sky" as "primary" | "sky" | "cream",
   },
   {
-    to: "/soft-freezer",
-    label: "Soft Freezer Order",
-    hint: "Top up the display freezers",
-    icon: IceCreamCone,
+    to: "/edit-stock",
+    label: "Total Stock & Stock Take",
+    hint: "Stock take & variances",
+    icon: PencilRuler,
     tone: "cream" as const,
   },
   {
