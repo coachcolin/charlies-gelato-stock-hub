@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  BarChart3, History,
+  BarChart3,
   ClipboardList,
   CupSoda,
   Database,
@@ -73,17 +73,10 @@ const TILES = [
     tone: "cream" as const,
   },
   {
-    to: "/reports",
-    label: "Sales Reports",
-    hint: "Where trays & tubs are going",
+    to: "/report-menu",
+    label: "Reports",
+    hint: "Sales & freezer order reports",
     icon: BarChart3,
-    tone: "cream" as const,
-  },
-  {
-    to: "/freezer-orders",
-    label: "Freezer Order Reports",
-    hint: "Past soft & tub freezer orders",
-    icon: History,
     tone: "cream" as const,
   },
   {
@@ -142,6 +135,7 @@ function Home() {
               to={t.to}
               className={[
                 "surface flex min-h-32 flex-col justify-between p-4 transition-transform active:scale-[0.97]",
+                t.to === "/edit-stock" ? "col-start-1" : "",
                 t.tone === "primary" ? "min-h-40 bg-primary text-primary-foreground" : "",
                 t.tone === "sky" ? "min-h-40 bg-sky text-sky-foreground" : "",
               ].join(" ")}
