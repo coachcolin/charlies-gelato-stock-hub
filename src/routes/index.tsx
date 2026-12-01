@@ -135,7 +135,6 @@ function Home() {
               to={t.to}
               className={[
                 "surface flex min-h-32 flex-col justify-between p-4 transition-transform active:scale-[0.97]",
-                t.to === "/edit-stock" ? "col-start-1" : "",
                 t.tone === "primary" ? "min-h-40 bg-primary text-primary-foreground" : "",
                 t.tone === "sky" ? "min-h-40 bg-sky text-sky-foreground" : "",
               ].join(" ")}
