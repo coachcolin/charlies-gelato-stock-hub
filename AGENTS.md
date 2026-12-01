@@ -21,3 +21,4 @@
 - Wholesale CSV matching prioritises unique normalised exact names, then unique whole-name matches and conservative typo matches; ambiguity stays unresolved. Why: partial names must not silently select a different flavour.
 - Stock corrections use movement kind `adjustment` via `/correct`; sales and usage only count `removal`/`wholesale`. Why: fixing mistakes must not inflate sales.
 - Stock-take variance reports always show overall totals (was/now/change), converting single-freezer results client-side via `totalVariances`. Why: only combined stock matters to staff.
+- Soft/tub freezer orders store the starter's name (`staff_name`, required by `start_soft_freezer_order`); past orders are reviewed at `/freezer-orders`. Why: management reviews who did each order.

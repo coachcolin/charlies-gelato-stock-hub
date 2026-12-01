@@ -8,6 +8,7 @@ import { AppShell } from "@/components/AppShell";
 import { SoftFreezerCollection } from "@/components/SoftFreezerCollection";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useVoiceStockTake } from "@/components/VoiceStockTake";
 import {
   fetchFlavours,
@@ -137,10 +138,14 @@ export function SoftFreezerOrderScreen({ kind }: { kind: FreezerKind }) {
   const total = trays + tubs;
   const totalLabel = formatTraysTubs(trays, tubs);
 
+  const [staffName, setStaffName] = useState("");
+  const [nameDraft, setNameDraft] = useState("");
+  const [askName, setAskName] = useState(true);
+  const confirmName = () => { const n = nameDraft.trim(); if (!n) return; setStaffName(n); setAskName(false); };
   const submit = useMutation({
     mutationFn: () => {
       requestId.current ??= crypto.randomUUID();
-      return startCollection(requestId.current, lines, kind);
+      return startCollection(requestId.current, lines, kind, staffName);
     },
     onSuccess: async (id) => {
       setCollectionId(id);
@@ -212,6 +217,22 @@ export function SoftFreezerOrderScreen({ kind }: { kind: FreezerKind }) {
 
   return (
     <AppShell title={copy.title} subtitle={copy.subtitle}>
+      <Dialog open={askName} onOpenChange={(open) => { if (!open && staffName) setAskName(false); }}>
+        <DialogContent onInteractOutside={(e) => { if (!staffName) e.preventDefault(); }}>
+          <DialogHeader>
+            <DialogTitle>Who's doing this order?</DialogTitle>
+            <DialogDescription>Your name is saved with the order so management can see who did it.</DialogDescription>
+          </DialogHeader>
+          <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); confirmName(); }}>
+            <Input autoFocus aria-label="Your name" placeholder="Your name" maxLength={60} value={nameDraft} onChange={(e) => setNameDraft(e.target.value)} className="h-12 text-lg" />
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" className="h-12 flex-1" onClick={() => router.navigate({ to: "/" })}>Back</Button>
+              <Button type="submit" className="h-12 flex-1" disabled={!nameDraft.trim()}>Start</Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+      {staffName && <p className="mb-3 text-sm text-muted-foreground">Order by <span className="font-display text-foreground">{staffName}</span> · <button type="button" className="underline" onClick={() => { setNameDraft(staffName); setAskName(true); }}>change</button></p>}
       {voice.panel}
 
       <div className="space-y-4">

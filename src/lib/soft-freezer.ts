@@ -20,6 +20,8 @@ export type CollectionOrder = {
   kind: FreezerKind;
   status: "active" | "completed";
   created_at: string;
+  completed_at: string | null;
+  staff_name: string | null;
   items: CollectionItem[];
 };
 
@@ -28,11 +30,10 @@ export function unitsForKind(kind: FreezerKind): Unit[] {
   return kind === "tub" ? ["tub"] : ["tray", "tub"];
 }
 
-export async function fetchCollectionOrders(kind: FreezerKind): Promise<CollectionOrder[]> {
-  const { data, error } = await supabase.from("soft_freezer_orders")
-    .select("*, soft_freezer_order_items(*)")
-    .eq("kind", kind)
-    .order("created_at", { ascending: false }).limit(20);
+export async function fetchCollectionOrders(kind: FreezerKind | "all", limit = 20): Promise<CollectionOrder[]> {
+  let query = supabase.from("soft_freezer_orders").select("*, soft_freezer_order_items(*)");
+  if (kind !== "all") query = query.eq("kind", kind);
+  const { data, error } = await query.order("created_at", { ascending: false }).limit(limit);
   if (error) throw new Error(error.message);
   return (data ?? []).map(({ soft_freezer_order_items, ...order }) => ({
     ...order,
@@ -43,9 +44,9 @@ export async function fetchCollectionOrders(kind: FreezerKind): Promise<Collecti
   }));
 }
 
-export async function startCollection(requestId: string, items: { flavour_id: string; qty: number; unit: Unit }[], kind: FreezerKind) {
+export async function startCollection(requestId: string, items: { flavour_id: string; qty: number; unit: Unit }[], kind: FreezerKind, staffName: string) {
   const { data, error } = await supabase.rpc("start_soft_freezer_order", {
-    _request_id: requestId, _items: items, _kind: kind,
+    _request_id: requestId, _items: items, _kind: kind, _staff_name: staffName.trim(),
   });
   if (error) throw new Error(error.message);
   return data;

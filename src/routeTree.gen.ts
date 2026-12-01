@@ -14,6 +14,7 @@ import { Route as AddRouteImport } from './routes/add'
 import { Route as CorrectRouteImport } from './routes/correct'
 import { Route as DataRouteImport } from './routes/data'
 import { Route as EditStockRouteImport } from './routes/edit-stock'
+import { Route as FreezerOrdersRouteImport } from './routes/freezer-orders'
 import { Route as MoveRouteImport } from './routes/move'
 import { Route as ProductionRouteImport } from './routes/production'
 import { Route as RemoveRouteImport } from './routes/remove'
@@ -46,6 +47,11 @@ const DataRoute = DataRouteImport.update({
 const EditStockRoute = EditStockRouteImport.update({
   id: '/edit-stock',
   path: '/edit-stock',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FreezerOrdersRoute = FreezerOrdersRouteImport.update({
+  id: '/freezer-orders',
+  path: '/freezer-orders',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MoveRoute = MoveRouteImport.update({
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/correct': typeof CorrectRoute
   '/data': typeof DataRoute
   '/edit-stock': typeof EditStockRoute
+  '/freezer-orders': typeof FreezerOrdersRoute
   '/move': typeof MoveRoute
   '/production': typeof ProductionRoute
   '/remove': typeof RemoveRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/correct': typeof CorrectRoute
   '/data': typeof DataRoute
   '/edit-stock': typeof EditStockRoute
+  '/freezer-orders': typeof FreezerOrdersRoute
   '/move': typeof MoveRoute
   '/production': typeof ProductionRoute
   '/remove': typeof RemoveRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/correct': typeof CorrectRoute
   '/data': typeof DataRoute
   '/edit-stock': typeof EditStockRoute
+  '/freezer-orders': typeof FreezerOrdersRoute
   '/move': typeof MoveRoute
   '/production': typeof ProductionRoute
   '/remove': typeof RemoveRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/correct'
     | '/data'
     | '/edit-stock'
+    | '/freezer-orders'
     | '/move'
     | '/production'
     | '/remove'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/correct'
     | '/data'
     | '/edit-stock'
+    | '/freezer-orders'
     | '/move'
     | '/production'
     | '/remove'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/correct'
     | '/data'
     | '/edit-stock'
+    | '/freezer-orders'
     | '/move'
     | '/production'
     | '/remove'
@@ -189,6 +201,7 @@ export interface RootRouteChildren {
   CorrectRoute: typeof CorrectRoute
   DataRoute: typeof DataRoute
   EditStockRoute: typeof EditStockRoute
+  FreezerOrdersRoute: typeof FreezerOrdersRoute
   MoveRoute: typeof MoveRoute
   ProductionRoute: typeof ProductionRoute
   RemoveRoute: typeof RemoveRoute
@@ -234,6 +247,13 @@ declare module '@tanstack/react-router' {
       path: '/edit-stock'
       fullPath: '/edit-stock'
       preLoaderRoute: typeof EditStockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/freezer-orders': {
+      id: '/freezer-orders'
+      path: '/freezer-orders'
+      fullPath: '/freezer-orders'
+      preLoaderRoute: typeof FreezerOrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/move': {
@@ -301,6 +321,7 @@ const rootRouteChildren: RootRouteChildren = {
   CorrectRoute: CorrectRoute,
   DataRoute: DataRoute,
   EditStockRoute: EditStockRoute,
+  FreezerOrdersRoute: FreezerOrdersRoute,
   MoveRoute: MoveRoute,
   ProductionRoute: ProductionRoute,
   RemoveRoute: RemoveRoute,

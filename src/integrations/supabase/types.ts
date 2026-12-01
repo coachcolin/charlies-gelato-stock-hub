@@ -322,6 +322,7 @@ export type Database = {
           id: string
           kind: string
           request_id: string
+          staff_name: string | null
           status: string
         }
         ComputedFields: never
@@ -331,6 +332,7 @@ export type Database = {
           id?: string
           kind?: string
           request_id: string
+          staff_name?: string | null
           status?: string
         }
         Update: {
@@ -339,6 +341,7 @@ export type Database = {
           id?: string
           kind?: string
           request_id?: string
+          staff_name?: string | null
           status?: string
         }
         Relationships: []
@@ -593,7 +596,12 @@ export type Database = {
         Returns: string
       }
       start_soft_freezer_order: {
-        Args: { _items: Json; _kind?: string; _request_id: string }
+        Args: {
+          _items: Json
+          _kind: string
+          _request_id: string
+          _staff_name: string
+        }
         Returns: string
       }
       uncollect_soft_freezer_item: {

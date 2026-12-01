@@ -71,6 +71,13 @@
       "when": 1796130865965,
       "tag": "0009_split_soft_freezer_order_kinds",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796131459210,
+      "tag": "0010_soft_freezer_order_staff_name",
+      "breakpoints": true
     }
   ]
 }
