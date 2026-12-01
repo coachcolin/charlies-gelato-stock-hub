@@ -53,13 +53,6 @@ const TILES = [
     tone: "sky" as "primary" | "sky" | "cream",
   },
   {
-    to: "/edit-stock",
-    label: "Total Stock & Stock Take",
-    hint: "Stock take & variances",
-    icon: PencilRuler,
-    tone: "cream" as const,
-  },
-  {
     to: "/tub-freezer",
     label: "Tub Freezer Order",
     hint: "Tubs only",
@@ -99,6 +92,13 @@ const TILES = [
     label: "Data Management",
     hint: "Flavours, minimums & priorities",
     icon: Database,
+    tone: "cream" as const,
+  },
+  {
+    to: "/edit-stock",
+    label: "Total Stock & Stock Take",
+    hint: "Stock take & variances",
+    icon: PencilRuler,
     tone: "cream" as const,
   },
 ];
