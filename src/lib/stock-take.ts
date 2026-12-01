@@ -95,3 +95,13 @@ export function sortVariances(items: StockVariance[], sort: VarianceSort): Stock
   const byName = (a: StockVariance, b: StockVariance) => a.name.localeCompare(b.name) || a.unit.localeCompare(b.unit);
   return [...items].sort((a, b) => sort === "alpha" ? byName(a, b) : sort === "stock" ? b.after - a.after || byName(a, b) : Math.abs(b.diff) - Math.abs(a.diff) || byName(a, b));
 }
+/** Full report: every flavour's overall totals, changed or not (a tub row appears when it has stock or changed). */
+export function fullVarianceReport(changes: StockVariance[], totalsBefore: Pick<Flavour, "name" | "stock_qty" | "tub_qty">[]): StockVariance[] {
+  const out = [...changes];
+  const has = (name: string, unit: Unit) => changes.some((v) => v.name === name && v.unit === unit);
+  for (const f of totalsBefore) {
+    if (!has(f.name, "tray")) out.push({ name: f.name, unit: "tray", before: f.stock_qty, after: f.stock_qty, diff: 0 });
+    if (!has(f.name, "tub") && f.tub_qty !== 0) out.push({ name: f.name, unit: "tub", before: f.tub_qty, after: f.tub_qty, diff: 0 });
+  }
+  return out;
+}

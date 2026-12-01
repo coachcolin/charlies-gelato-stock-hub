@@ -68,3 +68,10 @@ describe("variance report", () => {
   it("sorts by most in stock", () => assert.deepEqual(sortVariances(v, "stock").map((x) => x.name), ["C", "B", "A"]));
   it("sorts alphabetically", () => assert.deepEqual(sortVariances(v, "alpha").map((x) => x.name), ["A", "B", "C"]));
 });
+import { fullVarianceReport } from "./stock-take";
+describe("full variance report", () => {
+  it("includes unchanged flavours alongside changes", () => {
+    const r = fullVarianceReport([{ name: "Mint", unit: "tray", before: 4, after: 6, diff: 2 }], [{ name: "Mint", stock_qty: 4, tub_qty: 0 }, { name: "Lemon", stock_qty: 3, tub_qty: 2 }]);
+    assert.deepEqual(r.map((v) => `${v.name}|${v.unit}|${v.diff}`), ["Mint|tray|2", "Lemon|tray|0", "Lemon|tub|0"]);
+  });
+});

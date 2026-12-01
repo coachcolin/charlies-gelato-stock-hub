@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useVoiceStockTake } from "@/components/VoiceStockTake";
 import { desiredFor, fetchFlavours, fetchFreezerStock, fetchFreezers, fetchSeason, overallStockTake, singleFreezerStockTake, type Unit } from "@/lib/gelato";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { combinedCounts, defaultKeeps, parseStockTakeDraft, sortTotals, TOTAL_SORT_LABELS, type TotalSort, stockTakeKey, stockTakePayload, type StockTakeDraft, totalVariances, sortVariances, VARIANCE_SORT_LABELS, type VarianceSort } from "@/lib/stock-take";
+import { combinedCounts, defaultKeeps, parseStockTakeDraft, sortTotals, TOTAL_SORT_LABELS, type TotalSort, stockTakeKey, stockTakePayload, type StockTakeDraft, totalVariances, fullVarianceReport, sortVariances, VARIANCE_SORT_LABELS, type VarianceSort } from "@/lib/stock-take";
 
 export const Route = createFileRoute("/edit-stock")({
   head: () => ({ meta: [
@@ -49,7 +49,7 @@ function EditStock() {
   };
   const flavours = useQuery({ queryKey: ["flavours"], queryFn: fetchFlavours });
   // Totals before saving (flavours query not yet refreshed) so the report is always overall, never per freezer.
-  const setVariances = (items: Variance[] | null) => { setVSort("change"); setVariancesRaw(items && totalVariances(items, flavours.data ?? [])); };
+  const setVariances = (items: Variance[] | null) => { setVSort("change"); setVariancesRaw(items && fullVarianceReport(totalVariances(items, flavours.data ?? []), flavours.data ?? [])); };
   const freezers = useQuery({ queryKey: ["freezers"], queryFn: fetchFreezers });
   const stock = useQuery({ queryKey: ["freezer-stock"], queryFn: fetchFreezerStock });
   const allFlavours = flavours.data ?? [];
@@ -127,13 +127,13 @@ function EditStock() {
     <div className="min-w-0"><p className="break-words font-display">{v.name}</p><p className="text-xs text-muted-foreground">{v.unit === "tray" ? "Trays" : "Tubs"}</p></div>
     <div className="text-center"><p className="text-[10px] uppercase text-muted-foreground">Was</p><p>{v.before}</p></div>
     <div className="text-center"><p className="text-[10px] uppercase text-muted-foreground">Now</p><p className="font-display text-lg">{v.after}</p></div>
-    <span className={`min-w-12 rounded-full px-2 py-1 text-center font-display ${v.diff < 0 ? "bg-primary text-primary-foreground" : "bg-sky text-sky-foreground"}`}>{v.diff > 0 ? "+" : ""}{v.diff}</span>
+    <span className={`min-w-12 rounded-full px-2 py-1 text-center font-display ${v.diff < 0 ? "bg-primary text-primary-foreground" : v.diff > 0 ? "bg-sky text-sky-foreground" : "bg-muted text-muted-foreground"}`}>{v.diff > 0 ? "+" : ""}{v.diff}</span>
   </div>);
   if (variances) return <AppShell title="Stock Take Variance Report">
     <p className="mb-3 text-sm text-muted-foreground">Total stock across all freezers — what it was before this stock take, what it is now, and the change.</p>
-    <div className="mb-4 flex flex-wrap gap-4 font-display"><span>{variances.length} changed</span><span>Trays: {variances.filter((v) => v.unit === "tray").reduce((s, v) => s + v.diff, 0)}</span><span>Tubs: {variances.filter((v) => v.unit === "tub").reduce((s, v) => s + v.diff, 0)}</span></div>
+    <div className="mb-4 flex flex-wrap gap-4 font-display"><span>{variances.filter((v) => v.diff !== 0).length} changed</span><span>Trays: {variances.filter((v) => v.unit === "tray").reduce((s, v) => s + v.diff, 0)}</span><span>Tubs: {variances.filter((v) => v.unit === "tub").reduce((s, v) => s + v.diff, 0)}</span></div>
     {variances.length > 0 && <div className="mb-3 flex gap-2">{(Object.keys(VARIANCE_SORT_LABELS) as VarianceSort[]).map((k) => <Button key={k} size="sm" variant={vSort === k ? "default" : "outline"} onClick={() => setVSort(k)}>{VARIANCE_SORT_LABELS[k]}</Button>)}</div>}
-    <div className="space-y-2">{varianceRows(sortVariances(variances, vSort))}{!variances.length && <p className="py-8 text-center text-muted-foreground">No variances. Overall stock matches the count.</p>}</div>
+    <div className="space-y-2">{varianceRows(sortVariances(variances, vSort))}{!variances.some((v) => v.diff !== 0) && <p className="py-8 text-center text-muted-foreground">No variances. Overall stock matches the count.</p>}</div>
     <Button className="mt-6 h-14 w-full" onClick={() => setVariances(null)}>Done</Button>
   </AppShell>;
   if (!restored || flavours.isPending || freezers.isPending || stock.isPending) return <AppShell title="Stock Take"><p>Loading stock…</p></AppShell>;
