@@ -18,6 +18,7 @@ import { Route as FreezerOrdersRouteImport } from './routes/freezer-orders'
 import { Route as MoveRouteImport } from './routes/move'
 import { Route as ProductionRouteImport } from './routes/production'
 import { Route as RemoveRouteImport } from './routes/remove'
+import { Route as ReportMenuRouteImport } from './routes/report-menu'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SoftFreezerRouteImport } from './routes/soft-freezer'
 import { Route as StockRouteImport } from './routes/stock'
@@ -69,6 +70,11 @@ const RemoveRoute = RemoveRouteImport.update({
   path: '/remove',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReportMenuRoute = ReportMenuRouteImport.update({
+  id: '/report-menu',
+  path: '/report-menu',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReportsRoute = ReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/move': typeof MoveRoute
   '/production': typeof ProductionRoute
   '/remove': typeof RemoveRoute
+  '/report-menu': typeof ReportMenuRoute
   '/reports': typeof ReportsRoute
   '/soft-freezer': typeof SoftFreezerRoute
   '/stock': typeof StockRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByTo {
   '/move': typeof MoveRoute
   '/production': typeof ProductionRoute
   '/remove': typeof RemoveRoute
+  '/report-menu': typeof ReportMenuRoute
   '/reports': typeof ReportsRoute
   '/soft-freezer': typeof SoftFreezerRoute
   '/stock': typeof StockRoute
@@ -138,6 +146,7 @@ export interface FileRoutesById {
   '/move': typeof MoveRoute
   '/production': typeof ProductionRoute
   '/remove': typeof RemoveRoute
+  '/report-menu': typeof ReportMenuRoute
   '/reports': typeof ReportsRoute
   '/soft-freezer': typeof SoftFreezerRoute
   '/stock': typeof StockRoute
@@ -156,6 +165,7 @@ export interface FileRouteTypes {
     | '/move'
     | '/production'
     | '/remove'
+    | '/report-menu'
     | '/reports'
     | '/soft-freezer'
     | '/stock'
@@ -172,6 +182,7 @@ export interface FileRouteTypes {
     | '/move'
     | '/production'
     | '/remove'
+    | '/report-menu'
     | '/reports'
     | '/soft-freezer'
     | '/stock'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/move'
     | '/production'
     | '/remove'
+    | '/report-menu'
     | '/reports'
     | '/soft-freezer'
     | '/stock'
@@ -205,6 +217,7 @@ export interface RootRouteChildren {
   MoveRoute: typeof MoveRoute
   ProductionRoute: typeof ProductionRoute
   RemoveRoute: typeof RemoveRoute
+  ReportMenuRoute: typeof ReportMenuRoute
   ReportsRoute: typeof ReportsRoute
   SoftFreezerRoute: typeof SoftFreezerRoute
   StockRoute: typeof StockRoute
@@ -277,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RemoveRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/report-menu': {
+      id: '/report-menu'
+      path: '/report-menu'
+      fullPath: '/report-menu'
+      preLoaderRoute: typeof ReportMenuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reports': {
       id: '/reports'
       path: '/reports'
@@ -325,6 +345,7 @@ const rootRouteChildren: RootRouteChildren = {
   MoveRoute: MoveRoute,
   ProductionRoute: ProductionRoute,
   RemoveRoute: RemoveRoute,
+  ReportMenuRoute: ReportMenuRoute,
   ReportsRoute: ReportsRoute,
   SoftFreezerRoute: SoftFreezerRoute,
   StockRoute: StockRoute,
