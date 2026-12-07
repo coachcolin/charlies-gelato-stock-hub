@@ -78,6 +78,13 @@
       "when": 1796131459210,
       "tag": "0010_soft_freezer_order_staff_name",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796644295386,
+      "tag": "0011_single_freezer_count_sets_total",
+      "breakpoints": true
     }
   ]
 }
