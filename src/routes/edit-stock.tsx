@@ -130,7 +130,7 @@ function EditStock() {
     }, onError: (e: Error) => { qc.invalidateQueries(); toast.error(e.message); },
   });
   const varianceRows = (items: Variance[]) => items.map((v) => <div key={`${v.name}-${v.unit}`} className="surface grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-3 px-3 py-3">
-    <div className="min-w-0"><p className="break-words font-display">{v.name}</p><p className="text-xs text-muted-foreground">{v.unit === "tray" ? "Trays" : "Tubs"}</p></div>
+    <div className="min-w-0"><p className="break-words font-display">{v.name}</p><p className="text-xs text-muted-foreground">{v.unit === "tray" ? "Trays" : "Tubs"}{v.counted !== undefined && <> · counted {v.counted}{(v.other ?? 0) !== 0 && <span className="font-semibold text-foreground"> + {v.other} on record in other freezers</span>}</>}</p></div>
     <div className="text-center"><p className="text-[10px] uppercase text-muted-foreground">Was</p><p>{v.before}</p></div>
     <div className="text-center"><p className="text-[10px] uppercase text-muted-foreground">Now</p><p className="font-display text-lg">{v.after}</p></div>
     <span className={`min-w-12 rounded-full px-2 py-1 text-center font-display ${v.diff < 0 ? "bg-primary text-primary-foreground" : v.diff > 0 ? "bg-sky text-sky-foreground" : "bg-muted text-muted-foreground"}`}>{v.diff > 0 ? "+" : ""}{v.diff}</span>

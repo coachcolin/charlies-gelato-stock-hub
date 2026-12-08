@@ -275,7 +275,7 @@ export async function overallStockTake(
 ) {
   const res = await db.rpc("overall_stock_take", { _freezers: freezers, _expected: expected });
   if (res.error) throw new Error(res.error.message);
-  return res.data as { session_id: string; variances: { name: string; unit: Unit; before: number; after: number; diff: number }[] };
+  return res.data as { session_id: string; variances: { name: string; unit: Unit; before: number; after: number; diff: number; counted?: number; other?: number }[] };
 }
 
 export async function moveStock(
@@ -687,5 +687,5 @@ export function planDays(items: PlanItem[], days: number, sorbettoDay: number) {
 export async function singleFreezerStockTake(freezerId: string, counts: { flavour_id: string; unit: Unit; qty: number }[]) {
   const res = await db.rpc("single_freezer_stock_take", { _freezer_id: freezerId, _counts: counts });
   if (res.error) throw new Error(res.error.message);
-  return res.data as { session_id: string; variances: { name: string; unit: Unit; before: number; after: number; diff: number }[] };
+  return res.data as { session_id: string; variances: { name: string; unit: Unit; before: number; after: number; diff: number; counted?: number; other?: number }[] };
 }

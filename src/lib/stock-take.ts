@@ -78,14 +78,14 @@ export function sortTotals<T extends Pick<Flavour, "name" | "stock_qty" | "tub_q
   return out.sort((a, b) => cmp[sort](a, b) || byName(a, b));
 }
 
-export type StockVariance = { name: string; unit: Unit; before: number; after: number; diff: number };
+export type StockVariance = { name: string; unit: Unit; before: number; after: number; diff: number; counted?: number; other?: number };
 export type VarianceSort = "change" | "stock" | "alpha";
 export const VARIANCE_SORT_LABELS: Record<VarianceSort, string> = { change: "Biggest change", stock: "Most in stock", alpha: "A–Z" };
 /** Turn per-save variances into overall totals: before = total on record before saving, after = before + combined change. */
 export function totalVariances(items: StockVariance[], totalsBefore: Pick<Flavour, "name" | "stock_qty" | "tub_qty">[]): StockVariance[] {
   const diffs = new Map<string, StockVariance>();
-  for (const v of items) { const k = `${v.name}|${v.unit}`; const p = diffs.get(k); diffs.set(k, { ...v, diff: (p?.diff ?? 0) + v.diff }); }
-  return [...diffs.values()].filter((v) => v.diff !== 0).map((v) => {
+  for (const v of items) { const k = `${v.name}|${v.unit}`; const p = diffs.get(k); const counted = v.counted === undefined && p?.counted === undefined ? undefined : (p?.counted ?? 0) + (v.counted ?? 0); diffs.set(k, { ...v, diff: (p?.diff ?? 0) + v.diff, ...(counted === undefined ? {} : { counted }) }); }
+  return [...diffs.values()].filter((v) => v.diff !== 0 || v.counted !== undefined).map((v) => {
     const f = totalsBefore.find((x) => x.name === v.name);
     const before = f ? (v.unit === "tray" ? f.stock_qty : f.tub_qty) : v.before;
     return { ...v, before, after: before + v.diff };

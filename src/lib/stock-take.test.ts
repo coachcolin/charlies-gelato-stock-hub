@@ -75,3 +75,10 @@ describe("full variance report", () => {
     assert.deepEqual(r.map((v) => `${v.name}|${v.unit}|${v.diff}`), ["Mint|tray|2", "Lemon|tray|0", "Lemon|tub|0"]);
   });
 });
+describe("counted flavours in the report", () => {
+  it("keeps a counted flavour even when unchanged, with its count", () => {
+    const r = totalVariances([{ name: "Fig", unit: "tub", before: 7, after: 7, diff: 0, counted: 3, other: 4 }], [{ name: "Fig", stock_qty: 0, tub_qty: 7 }]);
+    assert.equal(r[0]?.counted, 3);
+    assert.equal(r[0]?.after, 7);
+  });
+});
