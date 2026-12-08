@@ -99,6 +99,13 @@
       "when": 1796755898749,
       "tag": "0013_total_tub_stock_take",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796756532848,
+      "tag": "0014_total_tray_stock_take",
+      "breakpoints": true
     }
   ]
 }

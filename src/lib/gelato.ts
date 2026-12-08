@@ -696,3 +696,10 @@ export async function totalTubStockTake(counts: { flavour_id: string; qty: numbe
   if (res.error) throw new Error(res.error.message);
   return res.data as { session_id: string; variances: { name: string; unit: Unit; before: number; after: number; diff: number; counted?: number }[] };
 }
+
+/** Whole-shop tray stock take: each counted flavour's tray total becomes the count. */
+export async function totalTrayStockTake(counts: { flavour_id: string; qty: number; expected: number }[]) {
+  const res = await db.rpc("total_tray_stock_take", { _counts: counts });
+  if (res.error) throw new Error(res.error.message);
+  return res.data as { session_id: string; variances: { name: string; unit: Unit; before: number; after: number; diff: number; counted?: number }[] };
+}

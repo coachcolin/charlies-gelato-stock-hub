@@ -171,7 +171,7 @@ function EditStock() {
       <Link to="/move" className="surface mb-3 flex min-h-14 items-center gap-3 bg-muted p-4 text-foreground active:scale-[0.97]"><ArrowLeftRight className="size-6" /><span className="font-display text-base leading-tight">Move Stock <span className="text-sm text-muted-foreground">— between freezers</span></span></Link>
       {inProgress ? <Button className="mb-4 h-16 w-full text-lg" onClick={() => { setStarted(true); setQ(""); }}>{`Continue ${modeLabel.toLowerCase()} (${draft.completed.length} of ${ids.length} freezers done)`}</Button>
         : <div className="mb-4 grid grid-cols-2 gap-3">
-          <Button className="h-16 text-lg" onClick={() => { setMode("tray"); setStarted(true); setQ(""); }}>Tray stock take</Button>
+          <Button asChild className="h-16 text-lg"><Link to="/tray-stock-take">Tray stock take</Link></Button>
           <Button asChild className="h-16 bg-sky text-lg text-sky-foreground hover:bg-sky/90"><Link to="/tub-stock-take">Tub stock take</Link></Button>
         </div>}
       <div className="mb-3 flex gap-2"><div className="relative flex-1"><Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" /><Input className="h-13 pl-12" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search flavours…" /></div>
