@@ -82,3 +82,11 @@ describe("counted flavours in the report", () => {
     assert.equal(r[0]?.after, 7);
   });
 });
+import { mergeTubCounts, tubTotal } from "./stock-take";
+describe("tub stock take voice notes", () => {
+  it("a flavour in two notes adds together and keeps both counts so it can be flagged", () => {
+    const c = mergeTubCounts({ mint: [3], fig: [2] }, { mint: 2, mango: 1 });
+    assert.deepEqual(c, { mint: [3, 2], fig: [2], mango: [1] });
+    assert.equal(tubTotal(c["mint"]), 5);
+  });
+});

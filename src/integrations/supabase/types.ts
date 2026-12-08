@@ -604,6 +604,7 @@ export type Database = {
         }
         Returns: string
       }
+      total_tub_stock_take: { Args: { _counts: Json }; Returns: Json }
       uncollect_soft_freezer_item: {
         Args: { _item_id: string }
         Returns: boolean

@@ -23,6 +23,7 @@ import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SoftFreezerRouteImport } from './routes/soft-freezer'
 import { Route as StockRouteImport } from './routes/stock'
 import { Route as TubFreezerRouteImport } from './routes/tub-freezer'
+import { Route as TubStockTakeRouteImport } from './routes/tub-stock-take'
 import { Route as WholesaleRouteImport } from './routes/wholesale'
 
 const IndexRoute = IndexRouteImport.update({
@@ -95,6 +96,11 @@ const TubFreezerRoute = TubFreezerRouteImport.update({
   path: '/tub-freezer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TubStockTakeRoute = TubStockTakeRouteImport.update({
+  id: '/tub-stock-take',
+  path: '/tub-stock-take',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WholesaleRoute = WholesaleRouteImport.update({
   id: '/wholesale',
   path: '/wholesale',
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/soft-freezer': typeof SoftFreezerRoute
   '/stock': typeof StockRoute
   '/tub-freezer': typeof TubFreezerRoute
+  '/tub-stock-take': typeof TubStockTakeRoute
   '/wholesale': typeof WholesaleRoute
 }
 export interface FileRoutesByTo {
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/soft-freezer': typeof SoftFreezerRoute
   '/stock': typeof StockRoute
   '/tub-freezer': typeof TubFreezerRoute
+  '/tub-stock-take': typeof TubStockTakeRoute
   '/wholesale': typeof WholesaleRoute
 }
 export interface FileRoutesById {
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/soft-freezer': typeof SoftFreezerRoute
   '/stock': typeof StockRoute
   '/tub-freezer': typeof TubFreezerRoute
+  '/tub-stock-take': typeof TubStockTakeRoute
   '/wholesale': typeof WholesaleRoute
 }
 export interface FileRouteTypes {
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/soft-freezer'
     | '/stock'
     | '/tub-freezer'
+    | '/tub-stock-take'
     | '/wholesale'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -187,6 +197,7 @@ export interface FileRouteTypes {
     | '/soft-freezer'
     | '/stock'
     | '/tub-freezer'
+    | '/tub-stock-take'
     | '/wholesale'
   id:
     | '__root__'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/soft-freezer'
     | '/stock'
     | '/tub-freezer'
+    | '/tub-stock-take'
     | '/wholesale'
   fileRoutesById: FileRoutesById
 }
@@ -222,6 +234,7 @@ export interface RootRouteChildren {
   SoftFreezerRoute: typeof SoftFreezerRoute
   StockRoute: typeof StockRoute
   TubFreezerRoute: typeof TubFreezerRoute
+  TubStockTakeRoute: typeof TubStockTakeRoute
   WholesaleRoute: typeof WholesaleRoute
 }
 
@@ -325,6 +338,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TubFreezerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tub-stock-take': {
+      id: '/tub-stock-take'
+      path: '/tub-stock-take'
+      fullPath: '/tub-stock-take'
+      preLoaderRoute: typeof TubStockTakeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/wholesale': {
       id: '/wholesale'
       path: '/wholesale'
@@ -350,6 +370,7 @@ const rootRouteChildren: RootRouteChildren = {
   SoftFreezerRoute: SoftFreezerRoute,
   StockRoute: StockRoute,
   TubFreezerRoute: TubFreezerRoute,
+  TubStockTakeRoute: TubStockTakeRoute,
   WholesaleRoute: WholesaleRoute,
 }
 export const routeTree = rootRouteImport

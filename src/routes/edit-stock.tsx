@@ -90,7 +90,10 @@ function EditStock() {
       return overallStockTake(stockTakePayload(rows, ids, draft.counts, stock.data ?? [], effectiveKeep), rows.map((r) => ({ flavour_id: r.flavour_id, tray: r.before.tray, tub: r.before.tub })));
     },
     onSuccess: (result) => {
-      setVariances(result.variances);
+      // Mark every counted flavour, including unchanged ones, so staff can see it was counted.
+      const counted = rows.flatMap((r) => units.filter((u) => (u === "tray" ? r.seenTray : r.seenTub)).map((unit) => ({ name: r.name, unit, before: r.before[unit], after: r[unit], diff: 0, counted: r[unit] })));
+      const fromDb = result.variances.map((v) => ({ ...v, ...(counted.find((c) => c.name === v.name && c.unit === v.unit) ? { counted: counted.find((c) => c.name === v.name && c.unit === v.unit)?.counted ?? 0 } : {}) }));
+      setVariances([...fromDb, ...counted.filter((c) => !fromDb.some((v) => v.name === c.name && v.unit === c.unit))]);
       updateDraft(emptyDraft()); setChecking(false); setStarted(false); setFreezerId(null); setKeep({});
       qc.invalidateQueries(); toast.success("Overall stock take saved");
     }, onError: (e: Error) => toast.error(e.message),
@@ -169,7 +172,7 @@ function EditStock() {
       {inProgress ? <Button className="mb-4 h-16 w-full text-lg" onClick={() => { setStarted(true); setQ(""); }}>{`Continue ${modeLabel.toLowerCase()} (${draft.completed.length} of ${ids.length} freezers done)`}</Button>
         : <div className="mb-4 grid grid-cols-2 gap-3">
           <Button className="h-16 text-lg" onClick={() => { setMode("tray"); setStarted(true); setQ(""); }}>Tray stock take</Button>
-          <Button className="h-16 bg-sky text-lg text-sky-foreground hover:bg-sky/90" onClick={() => { setMode("tub"); setStarted(true); setQ(""); }}>Tub stock take</Button>
+          <Button asChild className="h-16 bg-sky text-lg text-sky-foreground hover:bg-sky/90"><Link to="/tub-stock-take">Tub stock take</Link></Button>
         </div>}
       <div className="mb-3 flex gap-2"><div className="relative flex-1"><Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" /><Input className="h-13 pl-12" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search flavours…" /></div>
         <Select value={sort} onValueChange={(v) => setSort(v as TotalSort)}><SelectTrigger className="h-13 w-40 shrink-0" aria-label="Sort flavours"><ArrowUpDown className="size-4 shrink-0 text-muted-foreground" /><SelectValue /></SelectTrigger>

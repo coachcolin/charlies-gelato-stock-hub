@@ -105,3 +105,19 @@ export function fullVarianceReport(changes: StockVariance[], totalsBefore: Pick<
   }
   return out;
 }
+
+/** Tub stock take: each voice note's count is kept per flavour so repeats add up and can be flagged. */
+export type TubCounts = Record<string, number[]>;
+export function mergeTubCounts(prev: TubCounts, note: Record<string, number>): TubCounts {
+  const out = { ...prev };
+  for (const [id, qty] of Object.entries(note)) out[id] = [...(out[id] ?? []), qty];
+  return out;
+}
+export const tubTotal = (parts: number[] | undefined) => (parts ?? []).reduce((a, b) => a + b, 0);
+export function parseTubDraft(raw: string | null): TubCounts {
+  try {
+    const v = raw ? JSON.parse(raw) : {};
+    if (!v || typeof v !== "object") return {};
+    return Object.fromEntries(Object.entries(v).filter(([, a]) => Array.isArray(a) && a.every((n) => Number.isInteger(n) && n >= 0))) as TubCounts;
+  } catch { return {}; }
+}

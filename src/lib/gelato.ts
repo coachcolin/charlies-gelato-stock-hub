@@ -689,3 +689,10 @@ export async function singleFreezerStockTake(freezerId: string, counts: { flavou
   if (res.error) throw new Error(res.error.message);
   return res.data as { session_id: string; variances: { name: string; unit: Unit; before: number; after: number; diff: number; counted?: number; other?: number }[] };
 }
+
+/** Whole-shop tub stock take: each counted flavour's tub total becomes the count. */
+export async function totalTubStockTake(counts: { flavour_id: string; qty: number; expected: number }[]) {
+  const res = await db.rpc("total_tub_stock_take", { _counts: counts });
+  if (res.error) throw new Error(res.error.message);
+  return res.data as { session_id: string; variances: { name: string; unit: Unit; before: number; after: number; diff: number; counted?: number }[] };
+}
