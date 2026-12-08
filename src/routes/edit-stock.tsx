@@ -21,7 +21,7 @@ export const Route = createFileRoute("/edit-stock")({
   ] }), component: EditStock,
 });
 const STORAGE_KEY = "charlies-overall-stock-take-v1";
-type Variance = { name: string; unit: Unit; before: number; after: number; diff: number };
+type Variance = { name: string; unit: Unit; before: number; after: number; diff: number; counted?: number; other?: number };
 const MODE_KEY = "charlies-stock-take-mode-v1";
 type TakeMode = "all" | "tray" | "tub";
 const emptyDraft = (): StockTakeDraft => ({ counts: {}, completed: [] });
