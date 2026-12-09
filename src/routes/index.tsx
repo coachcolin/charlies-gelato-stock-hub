@@ -9,6 +9,7 @@ import {
   IceCreamCone,
   PencilRuler,
   Snowflake,
+  Utensils,
 } from "lucide-react";
 
 import logo from "@/assets/charlies-logo.png";
@@ -63,6 +64,13 @@ const TILES = [
     label: "Current Stock Levels",
     hint: "What's in the freezers now",
     icon: Snowflake,
+    tone: "cream" as const,
+  },
+  {
+    to: "/restaurant-order",
+    label: "Restaurant Order",
+    hint: "Local restaurant purchases",
+    icon: Utensils,
     tone: "cream" as const,
   },
   {

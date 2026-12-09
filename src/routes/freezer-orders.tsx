@@ -5,15 +5,15 @@ import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { formatTraysTubs } from "@/lib/gelato";
-import { fetchCollectionOrders, type CollectionOrder, type FreezerKind } from "@/lib/soft-freezer";
+import { fetchCollectionOrders, orderTitle, type CollectionOrder, type FreezerKind } from "@/lib/soft-freezer";
 
 export const Route = createFileRoute("/freezer-orders")({
   head: () => ({
     meta: [
       { title: "Freezer Order Reports — Charlie's Gelato" },
-      { name: "description", content: "Review past soft freezer and tub freezer orders, who did them and what was collected." },
+      { name: "description", content: "Review past soft freezer, tub freezer and restaurant orders, who did them and what was collected." },
       { property: "og:title", content: "Freezer Order Reports — Charlie's Gelato" },
-      { property: "og:description", content: "Past soft and tub freezer orders with staff names." },
+      { property: "og:description", content: "Past freezer and restaurant orders with staff and restaurant names." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -25,6 +25,7 @@ const FILTERS: { key: FreezerKind | "all"; label: string }[] = [
   { key: "all", label: "All" },
   { key: "soft", label: "Soft freezer" },
   { key: "tub", label: "Tub freezer" },
+  { key: "restaurant", label: "Restaurants" },
 ];
 const when = (iso: string) => new Date(iso).toLocaleString("en-NZ", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
@@ -34,8 +35,8 @@ function FreezerOrders() {
   const orders = useQuery({ queryKey: ["soft-freezer-orders", "reports", filter], queryFn: () => fetchCollectionOrders(filter, 200) });
 
   return (
-    <AppShell title="Freezer Order Reports" subtitle="Every soft & tub freezer order, newest first">
-      <div className="mb-4 flex gap-2">
+    <AppShell title="Freezer Order Reports" subtitle="Soft, tub & restaurant orders, newest first">
+      <div className="mb-4 flex flex-wrap gap-2">
         {FILTERS.map((f) => <Button key={f.key} size="sm" variant={filter === f.key ? "default" : "outline"} onClick={() => setFilter(f.key)}>{f.label}</Button>)}
       </div>
       {orders.isPending && <p className="text-muted-foreground">Loading orders…</p>}
@@ -57,7 +58,8 @@ function OrderCard({ order, open, onToggle }: { order: CollectionOrder; open: bo
     <div className="surface">
       <button type="button" onClick={onToggle} className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4 text-left">
         <div className="min-w-0">
-          <p className="font-display">{order.kind === "tub" ? "Tub freezer" : "Soft freezer"} · {when(order.created_at)}</p>
+          <p className="font-display">{orderTitle(order.kind)} · {when(order.created_at)}</p>
+          {order.restaurant_name && <p className="font-display">{order.restaurant_name}</p>}
           <p className="text-sm text-muted-foreground">{order.staff_name ? `By ${order.staff_name}` : "Name not recorded"} · collected {sum(collected)} of {sum(order.items)}</p>
         </div>
         <span className={`rounded-full px-2 py-1 text-xs font-display ${order.status === "active" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{order.status === "active" ? "In progress" : "Finished"}</span>

@@ -8,9 +8,9 @@ export const Route = createFileRoute("/report-menu")({
   head: () => ({
     meta: [
       { title: "Reports — Charlie's Gelato" },
-      { name: "description", content: "Choose sales reports or past soft and tub freezer order reports for Charlie's Gelato." },
+      { name: "description", content: "Choose sales reports or past soft freezer, tub freezer and restaurant order reports for Charlie's Gelato." },
       { property: "og:title", content: "Reports — Charlie's Gelato" },
-      { property: "og:description", content: "Sales and freezer order reports for Charlie's Gelato." },
+      { property: "og:description", content: "Sales, freezer and restaurant order reports for Charlie's Gelato." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

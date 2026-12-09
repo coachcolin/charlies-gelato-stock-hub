@@ -322,6 +322,7 @@ export type Database = {
           id: string
           kind: string
           request_id: string
+          restaurant_name: string | null
           staff_name: string | null
           status: string
         }
@@ -332,6 +333,7 @@ export type Database = {
           id?: string
           kind?: string
           request_id: string
+          restaurant_name?: string | null
           staff_name?: string | null
           status?: string
         }
@@ -341,6 +343,7 @@ export type Database = {
           id?: string
           kind?: string
           request_id?: string
+          restaurant_name?: string | null
           staff_name?: string | null
           status?: string
         }
@@ -592,6 +595,15 @@ export type Database = {
           _items: Json
           _request_id: string
           _season: string
+        }
+        Returns: string
+      }
+      start_restaurant_order: {
+        Args: {
+          _items: Json
+          _request_id: string
+          _restaurant_name: string
+          _staff_name: string
         }
         Returns: string
       }

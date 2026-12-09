@@ -22,3 +22,7 @@
 - [x] Prioritise exact flavour names and leave ambiguous imports unmatched; seven matching/parser tests pass including Coffee versus Coffee and Walnut.
 - [x] Allow changing any matched flavour and adding/removing lines on active orders; prevent sending unresolved lines.
 - [x] Verified real CSV import, corrections, tray quantity edits, tub additions, removals and reload persistence; practice order deleted without sending or deducting stock.
+# Restaurant orders
+- [x] Add restaurant ordering with voice/manual quantities and the shared editable collection checklist; voice reuses the existing recorder and was not newly recorded in testing.
+- [x] Save restaurant names and attribute collected sales to that account, with safe retries and unticking.
+- [x] Include restaurant orders in saved reports; verified real creation, editing, ticking, unticking, retries, finish with an unticked tub, account sales and phone layout. Practice stock restored and records removed.

@@ -55,6 +55,13 @@ const COPY: Record<FreezerKind, { title: string; subtitle: string; voiceHint: st
       "Speak what you’re taking, e.g. “one strawberry, two chocolate, three cookie dough”. Everything counts as tubs here. You can check and edit the list before it fills in the order.",
     appliedMessage: (n) => `Added ${n} flavour${n === 1 ? "" : "s"} to the order`,
   },
+  restaurant: {
+    title: "Restaurant Order",
+    subtitle: "Local restaurant purchases",
+    recordLabel: "Record restaurant order",
+    voiceHint: "Speak what’s going, e.g. “one strawberry, two chocolate, three cookie dough tubs”. Say “tubs” for tubs, otherwise it counts trays.",
+    appliedMessage: (n) => `Added ${n} flavour${n === 1 ? "" : "s"} to the order`,
+  },
 };
 
 export function SoftFreezerOrderScreen({ kind }: { kind: FreezerKind }) {
@@ -93,7 +100,7 @@ export function SoftFreezerOrderScreen({ kind }: { kind: FreezerKind }) {
       }),
     {
       recordLabel: copy.recordLabel,
-      persistKey: kind === "tub" ? "tub-freezer" : "soft-freezer",
+      persistKey: kind === "restaurant" ? "restaurant-order" : kind === "tub" ? "tub-freezer" : "soft-freezer",
       hint: copy.voiceHint,
       applyLabel: "Add to order",
       appliedMessage: copy.appliedMessage,
@@ -139,13 +146,15 @@ export function SoftFreezerOrderScreen({ kind }: { kind: FreezerKind }) {
   const totalLabel = formatTraysTubs(trays, tubs);
 
   const [staffName, setStaffName] = useState("");
+  const [restaurantName, setRestaurantName] = useState("");
+  const [askRestaurant, setAskRestaurant] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
   const [askName, setAskName] = useState(true);
   const confirmName = () => { const n = nameDraft.trim(); if (!n) return; setStaffName(n); setAskName(false); };
   const submit = useMutation({
     mutationFn: () => {
       requestId.current ??= crypto.randomUUID();
-      return startCollection(requestId.current, lines, kind, staffName);
+      return startCollection(requestId.current, lines, kind, staffName, restaurantName);
     },
     onSuccess: async (id) => {
       setCollectionId(id);
@@ -217,6 +226,18 @@ export function SoftFreezerOrderScreen({ kind }: { kind: FreezerKind }) {
 
   return (
     <AppShell title={copy.title} subtitle={copy.subtitle}>
+      <Dialog open={askRestaurant} onOpenChange={setAskRestaurant}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Which restaurant is this for?</DialogTitle>
+            <DialogDescription>This order’s sales will be recorded under the restaurant’s name.</DialogDescription>
+          </DialogHeader>
+          <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (restaurantName.trim()) submit.mutate(); }}>
+            <Input autoFocus aria-label="Restaurant name" placeholder="Restaurant name" maxLength={120} value={restaurantName} onChange={(e) => setRestaurantName(e.target.value)} className="h-12 text-lg" />
+            <Button type="submit" className="h-12 w-full" disabled={!restaurantName.trim() || submit.isPending || !orders.isSuccess}>{submit.isPending ? "Saving…" : "Start collecting"}</Button>
+          </form>
+        </DialogContent>
+      </Dialog>
       <Dialog open={askName} onOpenChange={(open) => { if (!open && staffName) setAskName(false); }}>
         <DialogContent onInteractOutside={(e) => { if (!staffName) e.preventDefault(); }}>
           <DialogHeader>
@@ -286,7 +307,7 @@ export function SoftFreezerOrderScreen({ kind }: { kind: FreezerKind }) {
             <Button
               className="h-16 w-full rounded-2xl text-lg"
               disabled={submit.isPending || !orders.isSuccess}
-              onClick={() => submit.mutate()}
+              onClick={() => { if (kind === "restaurant") setAskRestaurant(true); else submit.mutate(); }}
             >
               <Check className="mr-2 size-6" />
               {submit.isPending ? "Saving…" : `Start collecting · ${totalLabel}`}

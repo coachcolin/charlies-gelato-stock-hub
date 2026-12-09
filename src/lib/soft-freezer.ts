@@ -2,7 +2,11 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Unit } from "./gelato";
 
 /** Which order a collection belongs to: the tray+tub "Soft Freezer order" or the tubs-only one. */
-export type FreezerKind = "soft" | "tub";
+export type FreezerKind = "soft" | "tub" | "restaurant";
+
+export function orderTitle(kind: FreezerKind): string {
+  return kind === "restaurant" ? "Restaurant Order" : kind === "tub" ? "Tub Freezer Order" : "Soft Freezer Order";
+}
 
 export type CollectionItem = {
   id: string;
@@ -22,6 +26,7 @@ export type CollectionOrder = {
   created_at: string;
   completed_at: string | null;
   staff_name: string | null;
+  restaurant_name: string | null;
   items: CollectionItem[];
 };
 
@@ -37,14 +42,21 @@ export async function fetchCollectionOrders(kind: FreezerKind | "all", limit = 2
   if (error) throw new Error(error.message);
   return (data ?? []).map(({ soft_freezer_order_items, ...order }) => ({
     ...order,
-    kind: order.kind === "tub" ? "tub" as const : "soft" as const,
+    kind: order.kind === "restaurant" ? "restaurant" as const : order.kind === "tub" ? "tub" as const : "soft" as const,
     status: order.status === "completed" ? "completed" : "active",
     items: soft_freezer_order_items.map((item) => ({ ...item, unit: item.unit === "tub" ? "tub" as const : "tray" as const }))
       .sort((a, b) => a.position - b.position),
   }));
 }
 
-export async function startCollection(requestId: string, items: { flavour_id: string; qty: number; unit: Unit }[], kind: FreezerKind, staffName: string) {
+export async function startCollection(requestId: string, items: { flavour_id: string; qty: number; unit: Unit }[], kind: FreezerKind, staffName: string, restaurantName = "") {
+  if (kind === "restaurant") {
+    const { data, error } = await supabase.rpc("start_restaurant_order", {
+      _request_id: requestId, _items: items, _staff_name: staffName.trim(), _restaurant_name: restaurantName.trim(),
+    });
+    if (error) throw new Error(error.message);
+    return data;
+  }
   const { data, error } = await supabase.rpc("start_soft_freezer_order", {
     _request_id: requestId, _items: items, _kind: kind, _staff_name: staffName.trim(),
   });
