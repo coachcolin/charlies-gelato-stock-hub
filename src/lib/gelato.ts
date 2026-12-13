@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { saleQuantity } from "./sales";
 
 export type Season = "peak" | "mid" | "low";
 
@@ -333,9 +334,10 @@ export function popularIds(flavours: Flavour[], movements: Movement[], limit = 5
   const counts = new Map<string, number>();
   for (const m of movements) {
     if (!m.flavour_id) continue;
-    if (m.kind !== "removal" && m.kind !== "wholesale") continue;
+    const qty = saleQuantity(m);
+    if (qty === 0) continue;
     if (new Date(m.created_at).getTime() < cutoff) continue;
-    counts.set(m.flavour_id, (counts.get(m.flavour_id) ?? 0) + Math.abs(m.qty));
+    counts.set(m.flavour_id, (counts.get(m.flavour_id) ?? 0) + qty);
   }
   const active = flavours.filter((f) => f.active);
   const ranked = active
@@ -381,10 +383,11 @@ export function buildSuggestions(
   const sold = new Map<string, number>();
   for (const m of movements) {
     if (!m.flavour_id) continue;
-    if (m.kind !== "removal" && m.kind !== "wholesale") continue;
     if (m.unit === "tub") continue;
+    const qty = saleQuantity(m);
+    if (qty === 0) continue;
     if (new Date(m.created_at).getTime() < cutoff) continue;
-    sold.set(m.flavour_id, (sold.get(m.flavour_id) ?? 0) + Math.abs(m.qty));
+    sold.set(m.flavour_id, (sold.get(m.flavour_id) ?? 0) + qty);
   }
 
   const committed = new Map<string, number>();

@@ -7,6 +7,7 @@ import { AppShell } from "@/components/AppShell";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { db, formatTraysTubs } from "@/lib/gelato";
+import { SALES_MOVEMENT_OR, saleQuantity, salesAccount } from "@/lib/sales";
 
 export const Route = createFileRoute("/reports")({
   head: () => ({
@@ -38,6 +39,7 @@ type Sale = {
   unit: "tray" | "tub";
   kind: string;
   account: string | null;
+  note: string | null;
   created_at: string;
 };
 
@@ -73,8 +75,8 @@ async function fetchSales(from: string | null, to: string | null): Promise<Sale[
   for (let offset = 0; offset < 20000; offset += page) {
     let q = db
       .from("stock_movements")
-      .select("flavour_id,flavour_name,qty,unit,kind,account,created_at")
-      .in("kind", ["removal", "wholesale"])
+      .select("flavour_id,flavour_name,qty,unit,kind,account,note,created_at")
+      .or(SALES_MOVEMENT_OR)
       .order("created_at", { ascending: false })
       .range(offset, offset + page - 1);
     if (from) q = q.gte("created_at", from);
@@ -90,18 +92,18 @@ async function fetchSales(from: string | null, to: string | null): Promise<Sale[
 
 type Totals = { trays: number; tubs: number };
 const add = (t: Totals, s: Sale) => {
-  const n = Math.abs(s.qty);
+  const n = saleQuantity(s);
   if (s.unit === "tub") t.tubs += n;
   else t.trays += n;
 };
-const accountOf = (s: Sale) =>
-  s.account ?? (s.kind === "removal" ? SHOP : "Unknown wholesaler");
+const accountOf = (s: Sale) => salesAccount(s);
 
 type Group = { key: string; totals: Totals; children: Map<string, Totals>; last: string };
 
 function groupBy(sales: Sale[], outer: (s: Sale) => string, inner: (s: Sale) => string) {
   const map = new Map<string, Group>();
   for (const s of sales) {
+    if (saleQuantity(s) === 0) continue;
     const k = outer(s);
     let g = map.get(k);
     if (!g) {

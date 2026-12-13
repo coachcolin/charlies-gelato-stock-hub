@@ -26,3 +26,8 @@
 - [x] Add restaurant ordering with voice/manual quantities and the shared editable collection checklist; voice reuses the existing recorder and was not newly recorded in testing.
 - [x] Save restaurant names and attribute collected sales to that account, with safe retries and unticking.
 - [x] Include restaurant orders in saved reports; verified real creation, editing, ticking, unticking, retries, finish with an unticked tub, account sales and phone layout. Practice stock restored and records removed.
+
+# Sales report accuracy
+- [x] Subtract soft/tub freezer unticks from reported sales and movement-based flavour rankings.
+- [x] Group restaurant purchases under “Restaurant”, never Charlie's Shop; retain individual names in freezer order reports.
+- [x] Verified five removals and two unticks now report three trays for 6–13 December; rolling seven days reports two after the 6 December sale ages out. Restaurant grouping checked on screen; no stock changed.
