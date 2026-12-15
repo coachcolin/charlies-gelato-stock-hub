@@ -32,5 +32,5 @@
 - [x] Group restaurant purchases under “Restaurant”, never Charlie's Shop; retain individual names in freezer order reports.
 - [x] Verified five removals and two unticks now report three trays for 6–13 December; rolling seven days reports two after the 6 December sale ages out. Restaurant grouping checked on screen; no stock changed.
 - [x] Sales report audit: totals verified against the records; renamed flavours and differently-typed account names now merge into one line.
-- [ ] Wholesale flavour check: waiting on a recent Upstock export to confirm how product names map to flavours (same flavour appears twice in some orders; no wholesale tubs recorded).
+- [x] Pineapple Lump "8 instead of 4": records for the last 30 days hold 4 trays (four soft freezer orders) and 4 tubs (one soft freezer order, 23 Nov), all Charlie's Shop; no doubling found. Waiting on the owner to say whether the 4 tubs on 23 Nov were real.
 - [ ] Vanilla 8 trays under "Stock adj" (10 Nov) still counts as a sale; waiting on the owner's answer before reclassifying.
