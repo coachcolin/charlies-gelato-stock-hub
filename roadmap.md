@@ -31,3 +31,6 @@
 - [x] Subtract soft/tub freezer unticks from reported sales and movement-based flavour rankings.
 - [x] Group restaurant purchases under “Restaurant”, never Charlie's Shop; retain individual names in freezer order reports.
 - [x] Verified five removals and two unticks now report three trays for 6–13 December; rolling seven days reports two after the 6 December sale ages out. Restaurant grouping checked on screen; no stock changed.
+- [x] Sales report audit: totals verified against the records; renamed flavours and differently-typed account names now merge into one line.
+- [ ] Wholesale flavour check: waiting on a recent Upstock export to confirm how product names map to flavours (same flavour appears twice in some orders; no wholesale tubs recorded).
+- [ ] Vanilla 8 trays under "Stock adj" (10 Nov) still counts as a sale; waiting on the owner's answer before reclassifying.

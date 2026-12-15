@@ -34,3 +34,50 @@ export function salesAccount(movement: SaleMovement & { account: string | null }
   if (movement.note?.startsWith("Restaurant order")) return RESTAURANT_ACCOUNT;
   return movement.account ?? (movement.kind === "removal" ? SHOP_ACCOUNT : "Unknown wholesaler");
 }
+
+/**
+ * One report line per flavour: sales recorded under an earlier name join the flavour's
+ * current name. A retired flavour keeps the name on its most recent sale.
+ */
+export function flavourLabels(
+  sales: { flavour_id: string | null; flavour_name: string; created_at: string }[],
+  flavours: { id: string; name: string; active: boolean }[],
+): Map<string, string> {
+  const labels = new Map<string, string>();
+  const current = new Set<string>();
+  for (const f of flavours) {
+    if (!f.active) continue;
+    labels.set(f.id, f.name);
+    current.add(f.id);
+  }
+  const newest = new Map<string, string>();
+  for (const s of sales) {
+    if (!s.flavour_id || current.has(s.flavour_id)) continue;
+    const seen = newest.get(s.flavour_id);
+    if (!seen || s.created_at > seen) {
+      newest.set(s.flavour_id, s.created_at);
+      labels.set(s.flavour_id, s.flavour_name);
+    }
+  }
+  return labels;
+}
+
+/** Accounts typed with different capitals or spacing are one account, shown in its most used spelling. */
+export function accountLabels(names: string[]): Map<string, string> {
+  const counts = new Map<string, Map<string, number>>();
+  for (const raw of names) {
+    const name = raw.trim().replace(/\s+/g, " ");
+    const key = name.toLowerCase();
+    const spellings = counts.get(key) ?? new Map<string, number>();
+    spellings.set(name, (spellings.get(name) ?? 0) + 1);
+    counts.set(key, spellings);
+  }
+  const labels = new Map<string, string>();
+  for (const [key, spellings] of counts) {
+    const best = [...spellings.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+    if (best) labels.set(key, best[0]);
+  }
+  return labels;
+}
+
+export const accountKey = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase();

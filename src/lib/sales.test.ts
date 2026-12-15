@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { RESTAURANT_ACCOUNT, SHOP_ACCOUNT, saleQuantity, salesAccount } from "./sales";
+import { RESTAURANT_ACCOUNT, SHOP_ACCOUNT, accountKey, accountLabels, flavourLabels, saleQuantity, salesAccount } from "./sales";
 
 const removal = { qty: -1, kind: "removal", note: "Soft freezer order" };
 
@@ -31,5 +31,32 @@ describe("sales accounts", () => {
 
   it("keeps ordinary shop removals under Charlie's Shop", () => {
     assert.equal(salesAccount({ ...removal, account: null }), SHOP_ACCOUNT);
+  });
+});
+
+describe("report lines", () => {
+  const sale = (flavour_id: string, flavour_name: string, created_at: string) => ({ flavour_id, flavour_name, created_at });
+
+  it("shows sales recorded as Pineapple under the flavour's current name, Pineapple Sorbetto", () => {
+    const labels = flavourLabels(
+      [sale("sorbetto", "Pineapple", "2026-11-16"), sale("sorbetto", "Pineapple Sorbetto", "2026-12-15"), sale("lump", "Pineapple Lump", "2026-12-06")],
+      [{ id: "sorbetto", name: "Pineapple Sorbetto", active: true }, { id: "lump", name: "Pineapple Lump", active: true }],
+    );
+    assert.equal(labels.get("sorbetto"), "Pineapple Sorbetto");
+    assert.equal(labels.get("lump"), "Pineapple Lump");
+  });
+
+  it("keeps a retired flavour under the name on its latest sale", () => {
+    const labels = flavourLabels(
+      [sale("old", "Amarena Cherry", "2026-11-18"), sale("old", "Amarena", "2026-10-06")],
+      [{ id: "old", name: "I", active: false }],
+    );
+    assert.equal(labels.get("old"), "Amarena Cherry");
+  });
+
+  it("treats scrunchy Millers and Scrunchy Millers as one account", () => {
+    const labels = accountLabels(["Scrunchy Millers", "scrunchy Millers", "Scrunchy Millers", "Charlie Browns"]);
+    assert.equal(labels.size, 2);
+    assert.equal(labels.get(accountKey("scrunchy Millers ")), "Scrunchy Millers");
   });
 });

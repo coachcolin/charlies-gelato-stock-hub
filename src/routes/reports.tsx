@@ -6,8 +6,8 @@ import { useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { db, formatTraysTubs } from "@/lib/gelato";
-import { SALES_MOVEMENT_OR, saleQuantity, salesAccount } from "@/lib/sales";
+import { db, fetchFlavours, formatTraysTubs } from "@/lib/gelato";
+import { SALES_MOVEMENT_OR, accountKey, accountLabels, flavourLabels, saleQuantity, salesAccount } from "@/lib/sales";
 
 export const Route = createFileRoute("/reports")({
   head: () => ({
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/reports")({
 
 const SHOP = "Charlie's Shop";
 
-type Sale = {
+type RawSale = {
   flavour_id: string | null;
   flavour_name: string;
   qty: number;
@@ -42,6 +42,8 @@ type Sale = {
   note: string | null;
   created_at: string;
 };
+
+type Sale = RawSale & { account_name: string };
 
 type Range = "7" | "30" | "90" | "year" | "all" | "custom";
 const RANGES: { key: Range; label: string }[] = [
@@ -69,8 +71,8 @@ function bounds(range: Range, from: string, to: string): { from: string | null; 
   return { from: new Date(Date.now() - Number(range) * 86400000).toISOString(), to: null };
 }
 
-async function fetchSales(from: string | null, to: string | null): Promise<Sale[]> {
-  const out: Sale[] = [];
+async function fetchSales(from: string | null, to: string | null): Promise<RawSale[]> {
+  const out: RawSale[] = [];
   const page = 1000;
   for (let offset = 0; offset < 20000; offset += page) {
     let q = db
@@ -78,12 +80,13 @@ async function fetchSales(from: string | null, to: string | null): Promise<Sale[
       .select("flavour_id,flavour_name,qty,unit,kind,account,note,created_at")
       .or(SALES_MOVEMENT_OR)
       .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
       .range(offset, offset + page - 1);
     if (from) q = q.gte("created_at", from);
     if (to) q = q.lte("created_at", to);
     const res = await q;
     if (res.error) throw new Error(res.error.message);
-    const rows = (res.data ?? []) as Sale[];
+    const rows = (res.data ?? []) as RawSale[];
     out.push(...rows);
     if (rows.length < page) break;
   }
@@ -96,7 +99,6 @@ const add = (t: Totals, s: Sale) => {
   if (s.unit === "tub") t.tubs += n;
   else t.trays += n;
 };
-const accountOf = (s: Sale) => salesAccount(s);
 
 type Group = { key: string; totals: Totals; children: Map<string, Totals>; last: string };
 
@@ -135,7 +137,23 @@ function ReportsPage() {
     queryFn: () => fetchSales(b.from, b.to),
   });
 
-  const data = sales.data ?? [];
+  const flavourList = useQuery({ queryKey: ["flavours"], queryFn: fetchFlavours });
+
+  // Renamed flavours and differently-typed account names are merged into one line each.
+  const data = useMemo(() => {
+    const rows = sales.data ?? [];
+    const flavourNames = flavourLabels(rows, flavourList.data ?? []);
+    const accountNames = accountLabels(rows.map((s) => salesAccount(s)));
+    return rows.map((s) => {
+      const account = salesAccount(s);
+      return {
+        ...s,
+        flavour_name: (s.flavour_id ? flavourNames.get(s.flavour_id) : undefined) ?? s.flavour_name,
+        account_name: accountNames.get(accountKey(account)) ?? account,
+      };
+    });
+  }, [sales.data, flavourList.data]);
+  const accountOf = (s: { account_name: string }) => s.account_name;
   const total = useMemo(() => {
     const t = { trays: 0, tubs: 0 };
     data.forEach((s) => add(t, s));
