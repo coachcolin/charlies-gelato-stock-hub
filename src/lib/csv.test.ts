@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { matchFlavour, parseOrderCsv } from "./csv";
+import { matchFlavour, normaliseProductName, parseOrderCsv } from "./csv";
 
 const flavours = [
   { id: "walnut", name: "Coffee and Walnut" },
@@ -33,8 +33,16 @@ describe("wholesale flavour matching", () => {
     assert.equal(matchFlavour("Pineapple Lumps Gelato 5L", pine)?.id, "lump");
     assert.equal(matchFlavour("Pineapple", pine)?.id, "sorbetto");
   });
-  it("does not automatically choose inactive flavours", () => {
-    assert.equal(matchFlavour("Coffee", [{ id: "old", name: "Coffee", active: false }]), null);
+  it("uses a staff-confirmed product name on later uploads", () => {
+    const pine = [{ id: "lump", name: "Pineapple Lump" }, { id: "sorbetto", name: "Pineapple Sorbetto" }];
+    const aliases = [{ normalized_alias: normaliseProductName("CB House Special 5L"), flavour_id: "lump" }];
+    assert.equal(matchFlavour("CB House Special 5L", pine, aliases)?.id, "lump");
+    assert.equal(matchFlavour("CB House Special 5L", pine), null);
+  });
+  it("does not automatically choose inactive flavours, even through a saved product name", () => {
+    const old = [{ id: "old", name: "Coffee", active: false }];
+    assert.equal(matchFlavour("Coffee", old), null);
+    assert.equal(matchFlavour("Coffee", old, [{ normalized_alias: "coffee", flavour_id: "old" }]), null);
   });
   it("keeps tray and tub quantities separate in an upload", () => {
     const result = parseOrderCsv("Customer,Product name,Quantity,Unit\nTest,Coffee gelato,2,tray\nTest,Coffee gelato,3,tub");

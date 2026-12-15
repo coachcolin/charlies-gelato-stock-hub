@@ -97,6 +97,7 @@ export type WholesaleOrderItem = {
   order_id: string;
   flavour_id: string | null;
   flavour_name: string;
+  source_name: string | null;
   qty: number;
   unit: Unit;
 };

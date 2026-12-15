@@ -19,7 +19,7 @@
 - Shared collections carry a `kind` (`soft`, `tub`, or `restaurant`); one active order is allowed per kind, tub orders reject trays, and restaurant creation requires an account name via `start_restaurant_order`. Why: collection jobs stay independent while restaurant sales cannot fall into the shop account.
 - Restaurant collection ticks use account-labelled sales; unticking restores stock and retires the original sale as an adjustment in the same transaction. Why: retries and re-ticks must not inflate restaurant sales, without changing existing freezer reporting semantics.
 - Single-freezer stock takes (`single_freezer_stock_take`) change only the typed freezer counts and shift overall totals by the difference. Why: staff sometimes count one freezer or one unit without touching the rest.
-- Wholesale CSV matching prioritises unique normalised exact names, then unique whole-name matches and conservative typo matches; ambiguity stays unresolved. Why: partial names must not silently select a different flavour.
+- Wholesale imports save `source_name`; staff corrections atomically save `flavour_aliases`, which take priority over exact, typo/plural and unique contained matching. Why: confirmed product wording must stick without ambiguous partial matches.
 - Stock corrections use movement kind `adjustment` via `/correct`; sales and usage only count `removal`/`wholesale`. Why: fixing mistakes must not inflate sales.
 - Stock-take variance reports always show overall totals (was/now/change), converting single-freezer results client-side via `totalVariances`. Why: only combined stock matters to staff.
 - Soft/tub freezer orders store the starter's name (`staff_name`, required by `start_soft_freezer_order`); past orders are reviewed at `/freezer-orders`. Why: management reviews who did each order.
@@ -28,4 +28,3 @@
 - Sales Reports label each sale by flavour id (current name; retired flavours keep their latest recorded name) and merge account names case-insensitively, via `flavourLabels`/`accountLabels` in `src/lib/sales.ts`. Why: movements store the name at the time, so renames and typing differences split one flavour or account into several lines.
 - Sales Reports offer Mon–Sun "This week"/"Last week" (`weekBounds`). Why: a rolling week can hold two weekly wholesale orders.
 - Remove Stock logs kind `adjustment` for "Stock adjustment" or adjustment-style names (`isAdjustmentAccount`). Why: adjustments are never sales.
-- Wholesale matching: exact, then typo/plural of a full name, then unique contained flavour. Why: plurals must not match a shorter flavour.

@@ -162,7 +162,7 @@ export function parseOrderCsv(text: string): CsvResult {
   return { orders: [...map.values()], headers };
 }
 
-const norm = (s: string) =>
+export const normaliseProductName = (s: string) =>
   s
     .toLowerCase()
     .normalize("NFKD")
@@ -187,17 +187,25 @@ function similarity(a: string, b: string): number {
   return 1 - (previous[b.length] ?? 0) / Math.max(a.length, b.length);
 }
 
-/** Exact names first, then a high-confidence typo or plural of a full name, then a unique flavour named inside the text. */
+export type FlavourAlias = { normalized_alias: string; flavour_id: string };
+
+/** Staff-confirmed product names first, then exact names, conservative typos/plurals and unique contained names. */
 export function matchFlavour<T extends { id: string; name: string }>(
   raw: string,
   flavours: T[],
+  aliases: readonly FlavourAlias[] = [],
 ): T | null {
-  const target = norm(raw);
+  const target = normaliseProductName(raw);
   if (!target) return null;
   const candidates = flavours
     .filter((f) => !("active" in f) || f.active !== false)
-    .map((flavour) => ({ flavour, name: norm(flavour.name) }))
+    .map((flavour) => ({ flavour, name: normaliseProductName(flavour.name) }))
     .filter((f) => f.name);
+
+  const learnedId = aliases.find((a) => a.normalized_alias === target)?.flavour_id;
+  const learned = candidates.find((f) => f.flavour.id === learnedId);
+  if (learned) return learned.flavour;
+
   const exact = candidates.filter((f) => f.name === target);
   if (exact.length) return exact.length === 1 ? exact[0]?.flavour ?? null : null;
 

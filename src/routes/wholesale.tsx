@@ -17,7 +17,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { isDelivered, matchFlavour, parseOrderCsv, type ParsedOrder } from "@/lib/csv";
+import {
+  isDelivered,
+  matchFlavour,
+  normaliseProductName,
+  parseOrderCsv,
+  type ParsedOrder,
+} from "@/lib/csv";
 
 import {
   applyMovements,
@@ -56,6 +62,12 @@ const EXPORT_STEPS = [
   "Export the orders you would like using the date filter",
 ];
 
+async function fetchFlavourAliases() {
+  const res = await db.from("flavour_aliases").select("alias,normalized_alias,flavour_id");
+  if (res.error) throw new Error(res.error.message);
+  return res.data;
+}
+
 function WholesalePage() {
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -67,6 +79,7 @@ function WholesalePage() {
   const [exportHelpOpen, setExportHelpOpen] = useState(false);
 
   const flavours = useQuery({ queryKey: ["flavours"], queryFn: fetchFlavours });
+  const aliases = useQuery({ queryKey: ["flavour-aliases"], queryFn: fetchFlavourAliases });
   const orders = useQuery({ queryKey: ["orders"], queryFn: fetchOrders });
 
   const activeOrders = (orders.data ?? []).filter((o) => o.status === "active");
@@ -75,6 +88,10 @@ function WholesalePage() {
   const importOrders = useMutation({
     mutationFn: async ({ list, due }: { list: ParsedOrder[]; due: string }) => {
       const known = flavours.data ?? [];
+      const learnedAliases = await qc.ensureQueryData({
+        queryKey: ["flavour-aliases"],
+        queryFn: fetchFlavourAliases,
+      });
       const existingRefs = new Set(
         (orders.data ?? []).map((o) => o.reference).filter(Boolean) as string[],
       );
@@ -89,11 +106,12 @@ function WholesalePage() {
           continue;
         }
         const items = po.rows.map((r) => {
-          const match = matchFlavour(r.name, known);
+          const match = matchFlavour(r.name, known, learnedAliases);
           if (!match) unmatched++;
           return {
             flavour_id: match?.id ?? null,
             flavour_name: match?.name ?? r.name,
+            source_name: r.name,
             qty: r.qty,
             unit: r.unit,
           };
@@ -430,13 +448,23 @@ function ActiveOrderCard({ order, flavours }: { order: OrderWithItems; flavours:
 
   const setItemFlavour = useMutation({
     mutationFn: async ({ id, flavour }: { id: string; flavour: Flavour }) => {
-      const res = await db
-        .from("wholesale_order_items")
-        .update({ flavour_id: flavour.id, flavour_name: flavour.name })
-        .eq("id", id);
+      const sourceName = order.items.find((item) => item.id === id)?.source_name;
+      const normalisedAlias = sourceName ? normaliseProductName(sourceName) : "";
+      const res = await db.rpc("set_wholesale_item_flavour", {
+        _item_id: id,
+        _flavour_id: flavour.id,
+        _normalised_alias: normalisedAlias || null,
+      });
       if (res.error) throw new Error(res.error.message);
     },
-    onSuccess: () => { refresh(); setFlavourPicker(null); },
+    onSuccess: async (_, { id, flavour }) => {
+      await refresh();
+      setFlavourPicker(null);
+      const sourceName = order.items.find((item) => item.id === id)?.source_name;
+      toast.success(sourceName
+        ? `Flavour changed — “${sourceName}” will now match ${flavour.name}.`
+        : "Flavour changed");
+    },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -568,9 +596,14 @@ function ActiveOrderCard({ order, flavours }: { order: OrderWithItems; flavours:
                   <span className="min-w-0 whitespace-normal">{i.flavour_name}</span>
                   <Pencil className="size-3.5 shrink-0 text-muted-foreground" />
                 </Button>
+                {i.source_name && i.source_name !== i.flavour_name ? (
+                  <span className="block text-xs text-muted-foreground">
+                    Uploaded as “{i.source_name}”
+                  </span>
+                ) : null}
                 {i.flavour_id ? (
                   <span
-                    className={`text-xs ${short ? "text-primary" : "text-muted-foreground"}`}
+                    className={`block text-xs ${short ? "text-primary" : "text-muted-foreground"}`}
                   >
                     {stock} {i.unit === "tub" ? "tubs" : "trays"} in stock
                   </span>

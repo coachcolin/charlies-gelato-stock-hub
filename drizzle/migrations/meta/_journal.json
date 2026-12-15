@@ -113,6 +113,13 @@
       "when": 1796840344653,
       "tag": "0015_restaurant_collection_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797373440949,
+      "tag": "0016_learn_wholesale_flavour_aliases",
+      "breakpoints": true
     }
   ]
 }

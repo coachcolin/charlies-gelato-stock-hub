@@ -33,6 +33,42 @@ export type Database = {
         }
         Relationships: []
       }
+      flavour_aliases: {
+        Row: {
+          alias: string
+          created_at: string
+          flavour_id: string
+          id: string
+          normalized_alias: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          alias: string
+          created_at?: string
+          flavour_id: string
+          id?: string
+          normalized_alias: string
+          updated_at?: string
+        }
+        Update: {
+          alias?: string
+          created_at?: string
+          flavour_id?: string
+          id?: string
+          normalized_alias?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flavour_aliases_flavour_id_fkey"
+            columns: ["flavour_id"]
+            isOneToOne: false
+            referencedRelation: "flavours"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       flavours: {
         Row: {
           active: boolean
@@ -425,6 +461,7 @@ export type Database = {
           id: string
           order_id: string
           qty: number
+          source_name: string | null
           unit: string
         }
         ComputedFields: never
@@ -435,6 +472,7 @@ export type Database = {
           id?: string
           order_id: string
           qty?: number
+          source_name?: string | null
           unit?: string
         }
         Update: {
@@ -444,6 +482,7 @@ export type Database = {
           id?: string
           order_id?: string
           qty?: number
+          source_name?: string | null
           unit?: string
         }
         Relationships: [
@@ -584,6 +623,14 @@ export type Database = {
           _unit: string
         }
         Returns: boolean
+      }
+      set_wholesale_item_flavour: {
+        Args: {
+          _flavour_id: string
+          _item_id: string
+          _normalised_alias?: string
+        }
+        Returns: undefined
       }
       single_freezer_stock_take: {
         Args: { _counts: Json; _freezer_id: string }
