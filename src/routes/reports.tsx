@@ -134,7 +134,7 @@ function ReportsPage() {
   const [range, setRange] = useState<Range>("30");
   const [from, setFrom] = useState(isoDay(new Date(Date.now() - 30 * 86400000)));
   const [to, setTo] = useState(isoDay(new Date()));
-  const [sort, setSort] = useState<SortKey>("tubs");
+  const [sort, setSort] = useState<SortKey>("trays");
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const b = useMemo(() => bounds(range, from, to), [range, from, to]);
 
@@ -235,8 +235,8 @@ function ReportsPage() {
             className="ml-auto h-11 rounded-2xl border border-input bg-card px-3 text-sm"
             aria-label="Sort"
           >
-            <option value="tubs">Most tubs</option>
             <option value="trays">Most trays</option>
+            <option value="tubs">Most tubs</option>
             <option value="name">A–Z</option>
           </select>
         </div>
