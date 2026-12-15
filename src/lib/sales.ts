@@ -81,3 +81,18 @@ export function accountLabels(names: string[]): Map<string, string> {
 }
 
 export const accountKey = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase();
+
+/** A removal typed in as an adjustment ("Stock adj", "correction", "stock take") is a correction, never a sale. */
+export function isAdjustmentAccount(name: string | null | undefined): boolean {
+  return /\badj|\bcorrect|stock\s*take/i.test(name ?? "");
+}
+
+/** Monday-to-Sunday week containing `now` (weeksBack 0) or an earlier one, in local time. */
+export function weekBounds(now: Date, weeksBack = 0): { from: Date; to: Date } {
+  const from = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  from.setDate(from.getDate() - ((from.getDay() + 6) % 7) - 7 * weeksBack);
+  const to = new Date(from);
+  to.setDate(to.getDate() + 7);
+  to.setMilliseconds(-1);
+  return { from, to };
+}

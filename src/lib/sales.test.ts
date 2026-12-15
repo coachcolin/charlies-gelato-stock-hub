@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { RESTAURANT_ACCOUNT, SHOP_ACCOUNT, accountKey, accountLabels, flavourLabels, saleQuantity, salesAccount } from "./sales";
+import { RESTAURANT_ACCOUNT, SHOP_ACCOUNT, accountKey, accountLabels, flavourLabels, saleQuantity, salesAccount, isAdjustmentAccount, weekBounds } from "./sales";
 
 const removal = { qty: -1, kind: "removal", note: "Soft freezer order" };
 
@@ -58,5 +58,26 @@ describe("report lines", () => {
     const labels = accountLabels(["Scrunchy Millers", "scrunchy Millers", "Scrunchy Millers", "Charlie Browns"]);
     assert.equal(labels.size, 2);
     assert.equal(labels.get(accountKey("scrunchy Millers ")), "Scrunchy Millers");
+  });
+});
+
+describe("sales periods and adjustments", () => {
+  it("keeps two weekly orders sent six days apart in separate weeks", () => {
+    const now = new Date(2026, 11, 16, 11, 12); // Wed 16 Dec
+    const sentLast = new Date(2026, 11, 9, 20, 41); // Wed 9 Dec
+    const sentThis = new Date(2026, 11, 15, 20, 15); // Tue 15 Dec
+    const thisWeek = weekBounds(now);
+    const lastWeek = weekBounds(now, 1);
+    assert.equal(thisWeek.from.getDay(), 1);
+    assert.ok(sentThis >= thisWeek.from && sentThis <= thisWeek.to);
+    assert.ok(sentLast < thisWeek.from);
+    assert.ok(sentLast >= lastWeek.from && sentLast <= lastWeek.to);
+    assert.ok(sentThis > lastWeek.to);
+  });
+  it("treats a removal typed as a stock adjustment as a correction", () => {
+    assert.equal(isAdjustmentAccount("Stock adj"), true);
+    assert.equal(isAdjustmentAccount("stock correction"), true);
+    assert.equal(isAdjustmentAccount("Charlie's Shop"), false);
+    assert.equal(isAdjustmentAccount("Charlie Browns"), false);
   });
 });

@@ -33,4 +33,6 @@
 - [x] Verified five removals and two unticks now report three trays for 6–13 December; rolling seven days reports two after the 6 December sale ages out. Restaurant grouping checked on screen; no stock changed.
 - [x] Sales report audit: totals verified against the records; renamed flavours and differently-typed account names now merge into one line.
 - [x] Pineapple Lump "8 instead of 4": records for the last 30 days hold 4 trays (four soft freezer orders) and 4 tubs (one soft freezer order, 23 Nov), all Charlie's Shop; no doubling found. Owner confirmed the 4 tubs were real, so the report's 4 trays + 4 tubs stands.
-- [ ] Vanilla 8 trays under "Stock adj" (10 Nov) still counts as a sale; waiting on the owner's answer before reclassifying.
+- [x] Wholesale matching: "Pineapple Lumps"-style plurals now match the full flavour instead of a shorter one inside it; a flavour listed twice in one order is flagged. (The owner meant Cookie Dough, so no pineapple record was changed.)
+- [x] Stock adjustments never count as sales: the 10 Nov Vanilla 8 trays ("Stock adj") is now an adjustment; Remove Stock has a Stock adjustment choice.
+- [x] Charlie Browns Cookie Dough 8 trays "in the past week": the rolling 7 days holds two weekly orders; add This week / Last week periods and show the dates covered.

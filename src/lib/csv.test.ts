@@ -27,6 +27,12 @@ describe("wholesale flavour matching", () => {
     assert.equal(matchFlavour("Strawbery", flavours)?.id, "strawberry");
     assert.equal(matchFlavour("Mystery flavour", flavours), null);
   });
+  it("matches a plural to the full flavour, not a shorter one inside it", () => {
+    const pine = [{ id: "lump", name: "Pineapple Lump" }, { id: "sorbetto", name: "Pineapple Sorbetto" }];
+    assert.equal(matchFlavour("Pineapple Lumps", pine)?.id, "lump");
+    assert.equal(matchFlavour("Pineapple Lumps Gelato 5L", pine)?.id, "lump");
+    assert.equal(matchFlavour("Pineapple", pine)?.id, "sorbetto");
+  });
   it("does not automatically choose inactive flavours", () => {
     assert.equal(matchFlavour("Coffee", [{ id: "old", name: "Coffee", active: false }]), null);
   });

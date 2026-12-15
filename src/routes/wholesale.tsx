@@ -390,6 +390,17 @@ function ActiveOrderCard({ order, flavours }: { order: OrderWithItems; flavours:
     [order.items, flavours],
   );
 
+  // The same flavour on two lines usually means two different products were matched to one flavour.
+  const repeated = useMemo(() => {
+    const seen = new Map<string, number>();
+    for (const i of order.items) {
+      if (!i.flavour_id) continue;
+      const k = `${i.flavour_id}:${i.unit}`;
+      seen.set(k, (seen.get(k) ?? 0) + 1);
+    }
+    return new Set([...seen].filter(([, n]) => n > 1).map(([k]) => k));
+  }, [order.items]);
+
   const patchOrder = useMutation({
     mutationFn: async (patch: Record<string, unknown>) => {
       const res = await db.from("wholesale_orders").update(patch).eq("id", order.id);
@@ -530,6 +541,16 @@ function ActiveOrderCard({ order, flavours }: { order: OrderWithItems; flavours:
             .map((s) => `${s.flavour_name}${s.unit === "tub" ? " (tubs)" : ""}`)
             .join(", ")}
           .
+        </p>
+      ) : null}
+
+      {repeated.size > 0 ? (
+        <p className="mt-3 flex items-start gap-2 rounded-xl bg-accent px-3 py-2 text-sm text-accent-foreground">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+          {[...new Set(order.items
+            .filter((i) => repeated.has(`${i.flavour_id}:${i.unit}`))
+            .map((i) => i.flavour_name))].join(", ")}{" "}
+          is listed twice — check each line is the right flavour.
         </p>
       ) : null}
 

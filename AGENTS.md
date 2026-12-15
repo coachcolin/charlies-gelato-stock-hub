@@ -26,3 +26,6 @@
 - Home report navigation goes through `/report-menu`, preserving `/reports` and `/freezer-orders` as separate report pages. Why: staff choose a report type from one home entry without breaking existing report links.
 - Tray and tub stock takes (`/tray-stock-take`, `/tub-stock-take` via `TotalStockTake`; `total_tray_stock_take`/`total_tub_stock_take`) ignore freezers: counted flavours' tub totals become the count, voice notes add up per flavour and repeats are flagged; uncounted flavours keep stock. Why: staff count total tubs, and freezer records drifted.
 - Sales Reports label each sale by flavour id (current name; retired flavours keep their latest recorded name) and merge account names case-insensitively, via `flavourLabels`/`accountLabels` in `src/lib/sales.ts`. Why: movements store the name at the time, so renames and typing differences split one flavour or account into several lines.
+- Sales Reports offer Mon–Sun "This week"/"Last week" (`weekBounds`). Why: a rolling week can hold two weekly wholesale orders.
+- Remove Stock logs kind `adjustment` for "Stock adjustment" or adjustment-style names (`isAdjustmentAccount`). Why: adjustments are never sales.
+- Wholesale matching: exact, then typo/plural of a full name, then unique contained flavour. Why: plurals must not match a shorter flavour.

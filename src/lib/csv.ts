@@ -187,7 +187,7 @@ function similarity(a: string, b: string): number {
   return 1 - (previous[b.length] ?? 0) / Math.max(a.length, b.length);
 }
 
-/** Exact names first; only unique full-name or high-confidence typo matches are automatic. */
+/** Exact names first, then a high-confidence typo or plural of a full name, then a unique flavour named inside the text. */
 export function matchFlavour<T extends { id: string; name: string }>(
   raw: string,
   flavours: T[],
@@ -201,17 +201,18 @@ export function matchFlavour<T extends { id: string; name: string }>(
   const exact = candidates.filter((f) => f.name === target);
   if (exact.length) return exact.length === 1 ? exact[0]?.flavour ?? null : null;
 
-  const contained = candidates.filter((f) => ` ${target} `.includes(` ${f.name} `));
-  // Discard a shorter flavour only when it is contained in another complete flavour name.
-  const specific = contained.filter((f) => !contained.some((other) =>
-    other !== f && ` ${other.name} `.includes(` ${f.name} `)));
-  if (specific.length) return specific.length === 1 ? specific[0]?.flavour ?? null : null;
-
+  // A near-identical full name (plural, typo) beats a shorter flavour found inside it:
+  // "Pineapple Lumps" is Pineapple Lump, never Pineapple Sorbetto.
   const ranked = candidates.filter((f) => target.length >= 6 &&
     f.name.split(" ").length === target.split(" ").length)
     .map((f) => ({ ...f, score: similarity(target, f.name) }))
     .sort((a, b) => b.score - a.score);
   const best = ranked[0];
-  return best && best.score >= 0.88 && best.score - (ranked[1]?.score ?? 0) >= 0.1
-    ? best.flavour : null;
+  if (best && best.score >= 0.88 && best.score - (ranked[1]?.score ?? 0) >= 0.1) return best.flavour;
+
+  const contained = candidates.filter((f) => ` ${target} `.includes(` ${f.name} `));
+  // Discard a shorter flavour only when it is contained in another complete flavour name.
+  const specific = contained.filter((f) => !contained.some((other) =>
+    other !== f && ` ${other.name} `.includes(` ${f.name} `)));
+  return specific.length === 1 ? specific[0]?.flavour ?? null : null;
 }

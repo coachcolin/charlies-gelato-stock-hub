@@ -7,7 +7,7 @@ import { AppShell } from "@/components/AppShell";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { db, fetchFlavours, formatTraysTubs } from "@/lib/gelato";
-import { SALES_MOVEMENT_OR, accountKey, accountLabels, flavourLabels, saleQuantity, salesAccount } from "@/lib/sales";
+import { SALES_MOVEMENT_OR, accountKey, accountLabels, flavourLabels, saleQuantity, salesAccount, weekBounds } from "@/lib/sales";
 
 export const Route = createFileRoute("/reports")({
   head: () => ({
@@ -45,9 +45,11 @@ type RawSale = {
 
 type Sale = RawSale & { account_name: string };
 
-type Range = "7" | "30" | "90" | "year" | "all" | "custom";
+type Range = "week" | "lastweek" | "7" | "30" | "90" | "year" | "all" | "custom";
 const RANGES: { key: Range; label: string }[] = [
-  { key: "7", label: "7 days" },
+  { key: "week", label: "This week" },
+  { key: "lastweek", label: "Last week" },
+  { key: "7", label: "Last 7 days" },
   { key: "30", label: "30 days" },
   { key: "90", label: "90 days" },
   { key: "year", label: "This year" },
@@ -62,6 +64,10 @@ function isoDay(d: Date) {
 function bounds(range: Range, from: string, to: string): { from: string | null; to: string | null } {
   const now = new Date();
   if (range === "all") return { from: null, to: null };
+  if (range === "week" || range === "lastweek") {
+    const w = weekBounds(now, range === "week" ? 0 : 1);
+    return { from: w.from.toISOString(), to: range === "week" ? null : w.to.toISOString() };
+  }
   if (range === "year") return { from: `${now.getFullYear()}-01-01T00:00:00`, to: null };
   if (range === "custom")
     return {
@@ -200,6 +206,16 @@ function ReportsPage() {
             <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-10 w-auto" aria-label="To" />
           </div>
         ) : null}
+        <p className="text-sm text-muted-foreground" suppressHydrationWarning>
+          {b.from
+            ? `${new Date(b.from).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })} to ${
+                b.to
+                  ? new Date(b.to).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })
+                  : "now"
+              }`
+            : "Everything recorded"}
+          {range === "7" ? " · can include two weekly wholesale orders" : ""}
+        </p>
         <div className="grid grid-cols-3 gap-2">
           <Stat label="Tubs sold" value={total.tubs} />
           <Stat label="Trays sold" value={total.trays} />

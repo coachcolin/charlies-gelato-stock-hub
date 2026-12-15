@@ -20,6 +20,9 @@ import {
   type Unit,
   unitLabel,
 } from "@/lib/gelato";
+import { isAdjustmentAccount } from "@/lib/sales";
+
+const ADJUSTMENT = "__adjustment__";
 
 type Line = { id: string; name: string; qty: number; unit: Unit };
 
@@ -57,6 +60,9 @@ export function MovementScreen({
 
   const resolvedAccount =
     account === "__other__" ? otherAccount.trim() : account;
+  // Fixing a count is not a sale: it is logged as a correction and stays out of Sales Reports.
+  const asAdjustment =
+    kind === "removal" && (account === ADJUSTMENT || isAdjustmentAccount(resolvedAccount));
 
   const active = (flavours.data ?? []).filter((f) => f.active);
   const popular = popularIds(flavours.data ?? [], movements.data ?? []);
@@ -65,10 +71,10 @@ export function MovementScreen({
     mutationFn: () =>
       applyMovements(
         lines.map((l) => ({ flavour_id: l.id, qty: sign * l.qty, unit: l.unit })),
-        kind,
+        asAdjustment ? "adjustment" : kind,
+        asAdjustment ? "Stock adjustment" : undefined,
         undefined,
-        undefined,
-        kind === "removal" && resolvedAccount ? resolvedAccount : undefined,
+        kind === "removal" && !asAdjustment && resolvedAccount ? resolvedAccount : undefined,
       ),
     onSuccess: () => {
       qc.invalidateQueries();
@@ -144,7 +150,7 @@ export function MovementScreen({
                   Where is this stock going?
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  {["Charlie's Shop", ...wholesalers, "__other__"].map((w) => (
+                  {["Charlie's Shop", ...wholesalers, "__other__", ADJUSTMENT].map((w) => (
                     <button
                       key={w}
                       type="button"
@@ -155,7 +161,7 @@ export function MovementScreen({
                           : "border-border bg-card text-foreground"
                       }`}
                     >
-                      {w === "__other__" ? "Someone else…" : w}
+                      {w === "__other__" ? "Someone else…" : w === ADJUSTMENT ? "Stock adjustment" : w}
                     </button>
                   ))}
                 </div>
@@ -166,6 +172,11 @@ export function MovementScreen({
                     placeholder="Who is it for? e.g. Café Milano"
                     className="h-12 w-full rounded-xl border border-border bg-background px-4 text-sm"
                   />
+                ) : null}
+                {asAdjustment ? (
+                  <p className="text-sm text-muted-foreground">
+                    This fixes the stock count and will not show as a sale.
+                  </p>
                 ) : null}
               </div>
             ) : null}
