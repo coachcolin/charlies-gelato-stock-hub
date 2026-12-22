@@ -18,9 +18,9 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
+  aliasKey,
   isDelivered,
   matchFlavour,
-  normaliseProductName,
   parseOrderCsv,
   type ParsedOrder,
 } from "@/lib/csv";
@@ -449,7 +449,7 @@ function ActiveOrderCard({ order, flavours }: { order: OrderWithItems; flavours:
   const setItemFlavour = useMutation({
     mutationFn: async ({ id, flavour }: { id: string; flavour: Flavour }) => {
       const sourceName = order.items.find((item) => item.id === id)?.source_name;
-      const normalisedAlias = sourceName ? normaliseProductName(sourceName) : "";
+      const normalisedAlias = sourceName ? aliasKey(sourceName) : "";
       const res = await db.rpc("set_wholesale_item_flavour", {
         _item_id: id,
         _flavour_id: flavour.id,

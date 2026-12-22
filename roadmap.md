@@ -41,3 +41,4 @@
 # Wholesale import shortfall and production untick
 - [x] Imported orders showed short or empty (Scrunchy Millers 0, Orewa 5 of 22): orders are now read with their own lines in pages, so the list no longer stops at 1,000 saved lines. All three orders were saved in full; verified 71, 22 and 8 trays on screen.
 - [x] A ticked production flavour can be unticked on an open report, taking its stock back out as a correction. Used it to untick the mistaken Strawberry Gelato on day 4 (12 trays back out of stock).
+- [x] Wholesale matching now treats "and", "&" and "/" alike, ignores bracketed extras and keeps gelato/sorbetto versions apart; replayed every past uploaded name. Unsent lines for Blackberry/Elderflower, Hazelnut and Strawberry Gelato corrected. Sent order #429 (Strawberry Gelato/Sorbetto swapped, 1 tray each) left as recorded pending the owner.

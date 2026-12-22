@@ -189,7 +189,28 @@ function similarity(a: string, b: string): number {
 
 export type FlavourAlias = { normalized_alias: string; flavour_id: string };
 
-/** Staff-confirmed product names first, then exact names, conservative typos/plurals and unique contained names. */
+type Kind = "gelato" | "sorbetto";
+
+function kindOf(s: string): Kind | null {
+  if (/\bsorbett[oi]\b|\bsorbet\b/i.test(s)) return "sorbetto";
+  if (/\bgelato\b/i.test(s)) return "gelato";
+  return null;
+}
+
+/** Product name key that keeps the gelato/sorbetto word, so "Strawberry Gelato" and "Strawberry Sorbetto" stay apart. */
+export function aliasKey(raw: string): string {
+  const plain = normaliseProductName(raw);
+  const kind = kindOf(raw);
+  return plain && kind ? `${plain} ${kind}` : plain;
+}
+
+/** Same words in any order, ignoring "and": "Blackberry and Elderflower" is "Blackberry/Elderflower". */
+const wordKey = (name: string) => name.split(" ").filter((w) => w !== "and").sort().join(" ");
+
+/**
+ * Staff-confirmed product names first, then the flavour's own full name, exact names (gelato/sorbetto
+ * deciding between two), the same words in another order, conservative typos/plurals and unique contained names.
+ */
 export function matchFlavour<T extends { id: string; name: string }>(
   raw: string,
   flavours: T[],
@@ -197,17 +218,48 @@ export function matchFlavour<T extends { id: string; name: string }>(
 ): T | null {
   const target = normaliseProductName(raw);
   if (!target) return null;
+  const targetKey = aliasKey(raw);
+  const targetKind = kindOf(raw);
   const candidates = flavours
     .filter((f) => !("active" in f) || f.active !== false)
-    .map((flavour) => ({ flavour, name: normaliseProductName(flavour.name) }))
+    .map((flavour) => {
+      const category = "category" in flavour ? flavour.category : null;
+      return {
+        flavour,
+        name: normaliseProductName(flavour.name),
+        // "Hazelnut (Nocciola)" is also just "Hazelnut".
+        alt: normaliseProductName(flavour.name.replace(/\([^)]*\)/g, " ")),
+        key: aliasKey(flavour.name),
+        kind: kindOf(flavour.name) ?? (category === "gelato" || category === "sorbetto" ? category : null),
+      };
+    })
     .filter((f) => f.name);
+  const learned = (key: string) => {
+    const id = aliases.find((a) => a.normalized_alias === key)?.flavour_id;
+    return candidates.find((f) => f.flavour.id === id)?.flavour ?? null;
+  };
 
-  const learnedId = aliases.find((a) => a.normalized_alias === target)?.flavour_id;
-  const learned = candidates.find((f) => f.flavour.id === learnedId);
-  if (learned) return learned.flavour;
+  const confirmed = learned(targetKey);
+  if (confirmed) return confirmed;
 
-  const exact = candidates.filter((f) => f.name === target);
-  if (exact.length) return exact.length === 1 ? exact[0]?.flavour ?? null : null;
+  // The upload is word for word a flavour's own name, gelato/sorbetto included.
+  const own = candidates.filter((f) => f.key === targetKey);
+  if (own.length === 1) return own[0]?.flavour ?? null;
+
+  const remembered = targetKey === target ? null : learned(target);
+  if (remembered) return remembered;
+
+  const exact = candidates.filter((f) => f.name === target || f.alt === target);
+  if (exact.length) {
+    if (exact.length === 1) return exact[0]?.flavour ?? null;
+    const ofKind = targetKind ? exact.filter((f) => f.kind === targetKind) : [];
+    return ofKind.length === 1 ? ofKind[0]?.flavour ?? null : null;
+  }
+
+  const targetWords = wordKey(target);
+  const sameWords = candidates.filter((f) => wordKey(f.name) === targetWords || wordKey(f.alt) === targetWords);
+  if (sameWords.length === 1) return sameWords[0]?.flavour ?? null;
+  if (sameWords.length > 1) return null;
 
   // A near-identical full name (plural, typo) beats a shorter flavour found inside it:
   // "Pineapple Lumps" is Pineapple Lump, never Pineapple Sorbetto.
