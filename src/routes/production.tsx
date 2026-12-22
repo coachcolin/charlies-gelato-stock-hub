@@ -614,6 +614,7 @@ function ActiveReport({
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [editDays, setEditDays] = useState<Record<string, number>>({});
   const [closeConfirm, setCloseConfirm] = useState(false);
+  const [untickId, setUntickId] = useState<string | null>(null);
   const [saved, setSaved] = useState<Record<string, boolean>>({});
   const [addOpen, setAddOpen] = useState(false);
   const [addQuery, setAddQuery] = useState("");
@@ -671,6 +672,24 @@ function ActiveReport({
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const untick = useMutation({
+    mutationFn: async (itemId: string) => {
+      await savingQueue.current;
+      const res = await db.rpc("uncomplete_production_item", { _item_id: itemId });
+      if (res.error) throw new Error(res.error.message);
+      return itemId;
+    },
+    onSuccess: (itemId) => {
+      // Drop typed quantities so the line shows what was saved before the tick.
+      setQtys(({ [itemId]: _q, ...rest }) => rest);
+      setTubQtys(({ [itemId]: _t, ...rest }) => rest);
+      setUntickId(null);
+      qc.invalidateQueries();
+      toast.success("Unticked — taken back out of stock");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const finish = useMutation({
     mutationFn: async (allowUnfinished: boolean) => {
       await savingQueue.current;
@@ -709,6 +728,7 @@ function ActiveReport({
   });
 
   const outstanding = report.items.filter((i) => !i.done);
+  const untickItem = report.items.find((i) => i.id === untickId);
   const dayNumbers = productionDays(report.days, report.items.map((i) => editDays[i.id] ?? i.day_index ?? 1));
   const multiDay = dayNumbers.length > 1;
   const activeDay = selectedDay ?? dayNumbers[0] ?? 1;
@@ -830,6 +850,16 @@ function ActiveReport({
                       <Check className="size-5" />
                     </Button>
                   </>
+                ) : i.done && !completed ? (
+                  <Button
+                    size="icon"
+                    className="size-12 shrink-0 rounded-full bg-sky text-sky-foreground hover:bg-sky/80"
+                    aria-label={`Untick ${i.flavour_name}`}
+                    disabled={tick.isPending || untick.isPending || finish.isPending}
+                    onClick={() => setUntickId(i.id)}
+                  >
+                    <Check className="size-5" />
+                  </Button>
                 ) : i.done ? (
                   <span className="flex size-12 items-center justify-center rounded-full bg-sky text-sky-foreground">
                     <Check className="size-5" />
@@ -997,6 +1027,22 @@ function ActiveReport({
       >
         Close report
       </Button>}
+      <AlertDialog open={untickId !== null} onOpenChange={(open) => { if (!open) setUntickId(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Untick {untickItem?.flavour_name}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              It goes back to not made, and {formatTraysTubs(untickItem?.produced_qty ?? 0, untickItem?.produced_tubs ?? 0)} will be taken back out of stock.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it ticked</AlertDialogCancel>
+            <AlertDialogAction disabled={untick.isPending} onClick={(e) => { e.preventDefault(); if (untickId) untick.mutate(untickId); }}>
+              {untick.isPending ? "Unticking…" : "Untick"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <AlertDialog open={closeConfirm} onOpenChange={setCloseConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader><AlertDialogTitle>Close an unfinished week?</AlertDialogTitle><AlertDialogDescription>{outstanding.length} flavours are still unfinished. The report stays in Past reports, but will no longer be the active plan.</AlertDialogDescription></AlertDialogHeader>

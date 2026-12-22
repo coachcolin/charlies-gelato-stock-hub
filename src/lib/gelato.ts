@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { saleQuantity } from "./sales";
+import { fetchAllPages } from "@/lib/paging";
 
 export type Season = "peak" | "mid" | "low";
 
@@ -298,13 +299,17 @@ export async function moveStock(
 export async function fetchOrders(): Promise<
   (WholesaleOrder & { items: WholesaleOrderItem[] })[]
 > {
-  const orders = unwrap<WholesaleOrder[]>(
-    await db.from("wholesale_orders").select("*").order("created_at", { ascending: false }),
-  );
-  const items = unwrap<WholesaleOrderItem[]>(
-    await db.from("wholesale_order_items").select("*"),
-  );
-  return orders.map((o) => ({ ...o, items: items.filter((i) => i.order_id === o.id) }));
+  // Each order is read together with its own lines, in pages: one flat read of every line
+  // stops at the backend's row cap and leaves the newest orders short or empty.
+  const orders = await fetchAllPages(async (from, to) =>
+    unwrap<(WholesaleOrder & { wholesale_order_items: WholesaleOrderItem[] })[]>(
+      await db.from("wholesale_orders")
+        .select("*, wholesale_order_items(*)")
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to),
+    ), 200);
+  return orders.map(({ wholesale_order_items, ...o }) => ({ ...o, items: wholesale_order_items }));
 }
 
 export async function fetchReports(): Promise<

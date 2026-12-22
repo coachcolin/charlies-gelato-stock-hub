@@ -37,3 +37,7 @@
 - [x] Wholesale matching: "Pineapple Lumps"-style plurals now match the full flavour instead of a shorter one inside it; a flavour listed twice in one order is flagged. (The owner meant Cookie Dough, so no pineapple record was changed.)
 - [x] Stock adjustments never count as sales: the 10 Nov Vanilla 8 trays ("Stock adj") is now an adjustment; Remove Stock has a Stock adjustment choice.
 - [x] Charlie Browns Cookie Dough 8 trays "in the past week": the rolling 7 days holds two weekly orders; add This week / Last week periods and show the dates covered.
+
+# Wholesale import shortfall and production untick
+- [x] Imported orders showed short or empty (Scrunchy Millers 0, Orewa 5 of 22): orders are now read with their own lines in pages, so the list no longer stops at 1,000 saved lines. All three orders were saved in full; verified 71, 22 and 8 trays on screen.
+- [x] A ticked production flavour can be unticked on an open report, taking its stock back out as a correction. Used it to untick the mistaken Strawberry Gelato on day 4 (12 trays back out of stock).

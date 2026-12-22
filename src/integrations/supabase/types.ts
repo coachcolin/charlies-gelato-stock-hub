@@ -669,6 +669,10 @@ export type Database = {
         Args: { _item_id: string }
         Returns: boolean
       }
+      uncomplete_production_item: {
+        Args: { _item_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
