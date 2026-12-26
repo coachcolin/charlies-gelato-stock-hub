@@ -43,7 +43,7 @@ export function MovementScreen({
   const router = useRouter();
   const [picked, setPicked] = useState<Flavour | null>(null);
   const [lines, setLines] = useState<Line[]>([]);
-  const [account, setAccount] = useState("Charlie's Shop");
+  const [account, setAccount] = useState(kind === "removal" ? ADJUSTMENT : "Charlie's Shop");
   const [otherAccount, setOtherAccount] = useState("");
 
   const flavours = useQuery({ queryKey: ["flavours"], queryFn: fetchFlavours });
@@ -150,7 +150,7 @@ export function MovementScreen({
                   Where is this stock going?
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  {["Charlie's Shop", ...wholesalers, "__other__", ADJUSTMENT].map((w) => (
+                  {[ADJUSTMENT, "Charlie's Shop", ...wholesalers, "__other__"].map((w) => (
                     <button
                       key={w}
                       type="button"
