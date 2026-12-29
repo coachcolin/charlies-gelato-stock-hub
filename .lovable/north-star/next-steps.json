@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "run_id": "01a2c294-e5bc-757b-a02f-439a3b14f025",
+  "refreshed_at": "2026-12-29T16:16:57.985889106Z",
+  "nudged_at": "2026-12-29T15:34:28.473Z",
+  "title": "Next steps to always have the flavours customers want",
+  "period": "22 to 29 December 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 191
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "staff-sign-in",
+      "lane": "polish",
+      "title": "Ask staff to sign in before using the stock app",
+      "status": "open",
+      "problem": "Staff can't keep the stock app and its orders to themselves yet",
+      "cause": "Every page opens for anyone who has the app's link, with no sign-in, so stock counts, plans and orders can be seen or changed by outsiders.",
+      "kind": "feature",
+      "source": "code",
+      "cta": "Add a staff sign-in",
+      "change": "Add a sign-in in front of every page, so only staff can see and change stock, plans and orders.",
+      "message": "Add a staff sign-in in front of every page of the stock app, so only staff can open it and change stock, production plans and orders. Right now anyone with the link can. Ask me whether each staff member should have their own login or the shop should share one. This is step staff-sign-in in .lovable/north-star/next-steps.json.",
+      "context": "The app is published to everyone and has no sign-in: every screen, and the saved stock, production plans, wholesale orders and freezer orders behind them, can be read and changed without signing in. 191 visits in the 7 days to 2026-12-29, all direct. Wrong stock figures feed the Production Report, which plans by the gap to each flavour's minimum. Ask the owner: one login per staff member or one shared shop login. Require it for the saved data as well as the screens, and keep the voice stock take and the scheduled jobs working."
+    },
+    {
+      "id": "keep-removals-during-stock-take",
+      "lane": "polish",
+      "title": "Keep stock removals made while a stock take is open",
+      "status": "open",
+      "problem": "Saving a Tray or Tub stock take can wipe out a removal made meanwhile",
+      "cause": "If stock is taken out after Review opens, Save overwrites it with no warning, so stock looks higher and the Production Report may skip a flavour that needs making.",
+      "kind": "change",
+      "source": "dreaming",
+      "cta": "Protect stock take saves",
+      "change": "On stock take Save, keep the count and show updated numbers if stock moved after Review opened.",
+      "message": "When someone saves a Tray or Tub stock take, don't let it silently overwrite stock that was removed after they opened Review: keep their count and show the updated numbers before saving. Wrong stock makes the production plan miss flavours. This is step keep-removals-during-stock-take in .lovable/north-star/next-steps.json.",
+      "context": "Fragile code Lovable's reviews recorded. id Y3VFZMNJAUWLWB6O; files drizzle/migrations/0014_total_tray_stock_take.sql, src/components/TotalStockTake.tsx; fix: Pass the same reviewed baseline that supplied Was to the existing database checks, then refresh the review on a mismatch without clearing the count (small). /edit-stock had 15 visits in the 7 days to 2026-12-29; the Production Report (101 visits) plans from these stock figures."
+    },
+    {
+      "id": "deduct-wholesale-stock-once",
+      "lane": "polish",
+      "title": "Take wholesale stock off only once per order",
+      "status": "open",
+      "problem": "A retried Mark as sent can take a wholesale order's stock off twice",
+      "cause": "If Mark as sent fails partway or two staff press it, stock is deducted again for the same order, so stock looks lower than it is and plans go wrong.",
+      "kind": "change",
+      "source": "dreaming",
+      "cta": "Deduct wholesale stock once",
+      "change": "Make Mark as sent finish the order and take its stock off together, only once per order.",
+      "message": "Make Mark as sent on a wholesale order finish the order and take its stock off together, only once, even if it's retried or two staff press it. Double deductions make stock look lower than it is. This is step deduct-wholesale-stock-once in .lovable/north-star/next-steps.json.",
+      "context": "Fragile code Lovable's reviews recorded. id I3DC7ADIFK6UFORB; files drizzle/migrations/0004_allow_negative_stock.sql, src/routes/wholesale.tsx; fix: Add a database operation that locks the active order, reads and validates its current lines, deducts stock once, and marks it completed in the same transaction (large; memory marks it the owner's decision, so confirm before building). /wholesale had 10 visits in the 7 days to 2026-12-29."
+    },
+    {
+      "id": "undo-freezer-tick-in-sales",
+      "lane": "polish",
+      "title": "Leave unticked freezer orders out of Sales Reports",
+      "status": "open",
+      "problem": "Sales Reports can count an unticked freezer order as sold, or twice",
+      "cause": "Unticking a freezer collection puts the stock back but its quantity still counts as a sale, so popular flavours look more popular than they are.",
+      "kind": "change",
+      "source": "dreaming",
+      "cta": "Fix sales after unticks",
+      "change": "Make Sales Reports and popular flavours drop a freezer tick once it is undone, so totals match.",
+      "message": "Make Sales Reports and the popular-flavour rankings leave out freezer collection ticks that were undone, so a flavour isn't counted as sold twice when staff untick and re-tick it. This is step undo-freezer-tick-in-sales in .lovable/north-star/next-steps.json.",
+      "context": "Fragile code Lovable's reviews recorded. id 5TZVRBTSDDMSUKSS; files drizzle/migrations/0007_soft_freezer_untick.sql, drizzle/migrations/0009_split_soft_freezer_order_kinds.sql, src/lib/gelato.ts, src/routes/reports.tsx; fix: Define net sale events once at the database level, link collection reversals to the original movements, and have sales and movement-based rankings read that source (large; memory marks it the owner's decision). In the 7 days to 2026-12-29: /soft-freezer 28 visits, /freezer-orders 20, /reports 8."
+    },
+    {
+      "id": "run-security-scan",
+      "lane": "launch",
+      "title": "Run a deep security scan of the stock app",
+      "status": "open",
+      "problem": "No one has checked yet who outside the shop can reach the app's data",
+      "cause": "The app keeps stock, plans and customer orders and has never had a deep security scan, so other gaps stay unknown.",
+      "kind": "change",
+      "source": "security-scan",
+      "cta": "Run a security scan",
+      "change": "Run a deep security scan after the staff sign-in, so you know only staff can reach the data.",
+      "message": "Run a deep security scan of the stock app to check that only staff can see or change its stock, plans and orders. It has never had one. This is step run-security-scan in .lovable/north-star/next-steps.json.",
+      "context": "Last deep security scan: never. The app saves stock, production plans, wholesale and freezer orders. Best run after staff-sign-in is built, to confirm it covers the saved data as well as the screens."
+    }
+  ]
+}
